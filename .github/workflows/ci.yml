@@ -1,0 +1,93 @@
+# 《ET创新实验》教学工具箱
+# Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
+#
+# 持续集成，分三个 job：语法与去敏、单元测试、端到端测试。
+# 推送到 main 和 pull request 都会触发；同一个分支上的新提交会取消还没跑完的旧任务。
+# 失败的端到端测试会上传截图和跟踪记录，作为 artifact 保留 7 天。
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 只需要读取仓库内容的权限
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-and-privacy:
+    name: 语法与去敏
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # 这几个命令只用 Node 内置模块和 Python 标准库，不需要 npm ci
+      - name: 语法检查
+        run: npm run lint
+      - name: 去敏检查
+        run: npm run privacy
+      - name: Python 单元测试（去敏脚本、数据生成器）
+        run: |
+          pip install openpyxl
+          npm run test:python
+      - name: 入库的生成文件与生成器输出一致
+        run: npm run data:check
+
+  unit:
+    name: 单元测试（Node ${{ matrix.node-version }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 是作者本机的版本，22 是仍在维护的 LTS
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 单元测试
+        run: npm run test:unit
+
+  e2e:
+    name: 端到端测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 安装测试浏览器需要的系统库
+        run: npx playwright install-deps chromium
+      - name: 下载测试浏览器（放在项目的 .cache/ 里）
+        run: npm run browser:install
+      - name: 端到端测试（会自动启动本地服务器）
+        run: npm run test:e2e
+      - name: 失败时上传截图与跟踪记录
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-failure-artifacts
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

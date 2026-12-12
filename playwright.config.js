@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     viewport: { width: 1280, height: 900 },
+    // 失败时保留截图和跟踪记录（在 test-results/ 里），CI 会把它们作为 artifact 上传
+    screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
   webServer: {
