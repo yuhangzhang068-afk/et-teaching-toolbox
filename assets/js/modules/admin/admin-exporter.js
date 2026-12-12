@@ -1,6 +1,6 @@
 /*
  * 《ET创新实验》教学工具箱 · 教师端数据管理工具
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  * admin-exporter.js — 数据导出（data.generated.js / .json / IMPORT_REPORT）
  */
 
@@ -239,7 +239,7 @@ export function downloadDataJs(state) {
  * 《ET创新实验》教学工具箱 · 自动生成数据文件
  * 生成时间：${new Date().toLocaleString("zh-CN")}
  * 由教师端数据管理工具 (admin.html) 生成
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  *
  * 使用方法：
  *   将此文件内容替换 assets/js/data/week4-data.js 的 export const WEEK4_DATA = {...} 部分，

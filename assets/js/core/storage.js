@@ -1,6 +1,6 @@
 /*
  * 《ET创新实验》教学工具箱
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  */
 
 export function safeJsonParse(value, fallback = null) {

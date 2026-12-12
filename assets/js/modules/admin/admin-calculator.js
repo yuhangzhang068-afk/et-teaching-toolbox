@@ -1,6 +1,6 @@
 /*
  * 《ET创新实验》教学工具箱 · 教师端数据管理工具
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  * admin-calculator.js — 指标计算（支持的公式类型实现）
  *
  * 支持的 formulaType：

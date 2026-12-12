@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 《ET创新实验》教学工具箱 · 部署包生成脚本
-Copyright © 2026 张宇航. All rights reserved.
+Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
 
 用法：
     python3 scripts/build_release_package.py
@@ -42,6 +42,7 @@ PACKAGE_PROFILES = [
         "include": [
             "index.html",
             "assets",
+            "LICENSE",
             "LICENSE_NOTICE.txt",
             "COPYRIGHT.md",
             "README_DEPLOY.md",
@@ -71,6 +72,7 @@ PACKAGE_PROFILES = [
             "diagnostics.html",
             "assets",
             "docs",
+            "LICENSE",
             "LICENSE_NOTICE.txt",
             "COPYRIGHT.md",
             "README_DEPLOY.md",
@@ -179,7 +181,7 @@ def write_manifest(manifest_path: str, version: str, timestamp: str,
         f"包类型：{package_label}",
         f"版本：{version}",
         f"生成时间：{timestamp}",
-        f"版权所有 © 2026 张宇航. All rights reserved.",
+        f"版权所有 © 2026 Zhang Yuhang (张宇航). MIT License",
         "",
         "── 排除规则 ──────────────────────────────────",
         f"排除目录：{', '.join(sorted(EXCLUDE_DIRS))}",
@@ -199,8 +201,7 @@ def write_manifest(manifest_path: str, version: str, timestamp: str,
         "4. 维护者工具包中的工具页面仅用于本地审核与数据生成",
         "5. 详见 README_DEPLOY.md",
         "",
-        "授权边界：本包仅授权用于《ET创新实验》课程教学。",
-        "如需其他用途，请联系开发者另行取得书面授权。",
+        "许可证：MIT，全文见包内 LICENSE 文件。",
     ]
     with open(manifest_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

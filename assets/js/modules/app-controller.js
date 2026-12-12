@@ -2,7 +2,7 @@
 
 /* ============================================================================
  *  《ET创新实验》教学工具箱 · app.js
- *  Copyright © 2026 张宇航. All rights reserved.
+ *  Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  *  - 首页：周次选择（Week2 / Week4）
  *  - Week2：NCBI Primer-BLAST 引物验证练习（9 对引物 + 辅助提示）
  *  - Week4：人体口腔菌群特征探究海报生成器

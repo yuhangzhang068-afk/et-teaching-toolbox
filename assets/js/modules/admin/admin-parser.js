@@ -1,6 +1,6 @@
 /*
  * 《ET创新实验》教学工具箱 · 教师端数据管理工具
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  * admin-parser.js — Excel 解析、Sheet 读取、字段猜测
  */
 

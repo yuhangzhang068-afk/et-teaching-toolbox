@@ -1,6 +1,6 @@
 /*
  * 《ET创新实验》教学工具箱 · 教师端数据管理工具
- * Copyright © 2026 张宇航. All rights reserved.
+ * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  * admin-validator.js — 数据校验（学生、问卷、胶图、指标配置）
  */
 
