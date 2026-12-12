@@ -201,6 +201,17 @@ class ScanTreeCase(unittest.TestCase):
         findings = {finding.path: finding.rule for finding in chk.scan(self.root, self.allow)[0]}
         self.assertEqual({"docs/demo-data/other.xlsx": "binary_outside_allowlist"}, findings)
 
+    def test_lockfile_skips_only_the_code_shape_rules(self):
+        # npm 锁文件里的 base64 校验值会随机出现像匿名编码的片段；只跳过编码形态规则，邮箱等照常检查
+        integrity = '"integrity": "sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCU+Ab3+' + "x" * 40 + '",'
+        self.write("package-lock.json", integrity + '\n  "maintainer": "someone@example.invalid",\n')
+        self.write("notes.json", integrity + "\n")
+        findings, _scanned = chk.scan(self.root, self.allow)
+        self.assertEqual(
+            {(finding.path, finding.rule) for finding in findings},
+            {("package-lock.json", "email"), ("notes.json", "code_mixed_case")},
+        )
+
     def test_oversized_file_is_flagged(self):
         self.write("big.txt", "x" * (chk.LARGE_FILE_BYTES + 1))
         self.assertEqual({"large_file"}, self.rules_in_tree())

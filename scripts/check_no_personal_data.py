@@ -72,6 +72,9 @@ EXEMPT_FILES = {
     "tests/python/test_check_no_personal_data.py",
 }
 
+LOCKFILES = {"package-lock.json"}
+LOCKFILE_SKIPPED_RULES = {"code_upper_short", "code_upper_long", "code_mixed_case"}
+
 _UPPER = set(string.ascii_uppercase)
 _LOWER = set(string.ascii_lowercase)
 _DIGIT = set(string.digits)
@@ -309,8 +312,13 @@ def scan(root: str, allowlist: dict[str, list[tuple[re.Pattern, str]]]) -> tuple
             continue
         scanned += 1
         lines = text.splitlines()
+        # 依赖锁文件由 npm 生成，只含依赖的名称、版本、下载地址和校验值。校验值是 base64 字符串，
+        # 其中会随机出现像匿名编码的片段，所以这类文件只跳过“编码形态”规则，其余规则照常检查。
+        skipped_rules = LOCKFILE_SKIPPED_RULES if os.path.basename(rel_path) in LOCKFILES else frozenset()
         for lineno, hits in scan_text(text, allowlist).items():
             for rule_id, reason, _matched in hits:
+                if rule_id in skipped_rules:
+                    continue
                 findings.append(Finding(rel_path, lineno, rule_id, reason, lines[lineno - 1] if lineno <= len(lines) else ""))
     return findings, scanned
 
