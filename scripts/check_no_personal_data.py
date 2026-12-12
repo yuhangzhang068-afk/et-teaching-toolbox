@@ -153,8 +153,9 @@ RULES = (
     # 邮箱本地部分限定 64 个字符以内（RFC 上限）。不加上限的话，一行很长的字母数字串
     # （例如压缩过的第三方库）会让回溯变成平方级，整个检查卡死。
     Rule("email", "邮箱地址", _find_regex(r"[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")),
-    Rule("phone_cn", "手机号", _find_regex(r"(?<![A-Za-z0-9])1[3-9]\d{9}(?![A-Za-z0-9])")),
-    Rule("id_card_cn", "身份证号形态", _find_regex(r"(?<![A-Za-z0-9])\d{17}[\dXx](?![A-Za-z0-9])")),
+    # 手机号和身份证号形态：前面紧跟小数点的数字串是小数位（例如统计量的浮点数），不算。
+    Rule("phone_cn", "手机号", _find_regex(r"(?<![A-Za-z0-9.])1[3-9]\d{9}(?![A-Za-z0-9])")),
+    Rule("id_card_cn", "身份证号形态", _find_regex(r"(?<![A-Za-z0-9.])\d{17}[\dXx](?![A-Za-z0-9])")),
     Rule("student_id_like", "学号形态的长数字（8–12 位，合法日期除外）", _find_student_id_like),
     Rule("abs_path", "本机绝对路径", _find_regex(r"/Users/[^/\s\"'`<>]+|[A-Za-z]:\\Users\\")),
     Rule(

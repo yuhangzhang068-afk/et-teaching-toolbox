@@ -68,6 +68,19 @@ class TextRuleCase(unittest.TestCase):
         self.assert_clean("return ((t ^ (t >>> 14)) >>> 0) / 4294967296;")
         self.assert_clean("版本 2.5.1 和 4.4.0")
 
+    def test_decimal_fractions_are_not_ids_or_phones(self):
+        # 统计参考值的小数位可能很长，但它们是小数的一部分，不是证件号或手机号
+        self.assert_clean('"pValue": 0.002735721180215478,')
+        self.assert_clean('"chiSquare": 0.138001380001234,')
+        self.assert_clean("x = 0.1234567890123456789012")
+
+    def test_ids_and_phones_after_punctuation_are_flagged(self):
+        # 排除小数位不能放过真正的证件号和手机号：前面不是小数点时仍然要命中
+        self.assert_flagged('证件："11010119900307123X"', "id_card_cn")
+        self.assert_flagged("证件110101199003071234", "id_card_cn")
+        self.assert_flagged('手机号:"13800138000"', "phone_cn")
+        self.assert_flagged("手机号13800138000", "phone_cn")
+
     def test_local_absolute_paths_are_flagged(self):
         self.assert_flagged('cd "/Users/someone/project"', "abs_path")
         self.assert_flagged(r"C:\Users\someone\project", "abs_path")
