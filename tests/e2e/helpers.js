@@ -44,9 +44,14 @@ export function collectProblems(page) {
   return { local, remote };
 }
 
-/** 与页面 formatPValue 相同的显示规则 */
+/** 与页面 formatPValue 相同的显示规则：保留三位小数；贴近 0.05 时多保留位数，让显示的数字与星号一致 */
 export function displayedPValue(pValue) {
-  return pValue < 0.001 ? "<0.001" : pValue.toFixed(3);
+  if (pValue < 0.001) return "<0.001";
+  for (let digits = 3; digits < 10; digits += 1) {
+    const text = pValue.toFixed(digits);
+    if (Number(text) < 0.05 === pValue < 0.05) return text;
+  }
+  return String(pValue);
 }
 
 export async function openWeek4(page, path = "/index.html") {

@@ -470,8 +470,9 @@ def acceptance_issues(data: dict, reference: dict) -> list:
     if not 3 <= significant <= 9:
         issues.append(f"指数变量的显著结果应为 3–9 个，实际 {significant}")
 
-    # 页面把 P 值保留三位小数显示，显著性却按原始 P < 0.05 判定。原始 P 落在 0.0495–0.0505 之间时
-    # 会显示成“P = 0.050”，与图例“* 表示 P < 0.05”看起来矛盾，所以不让它出现在示例数据里。
+    # 页面把 P 值保留三位小数显示（贴近 0.05 时会多保留一位）。原始 P 落在 0.0495–0.0505 之间时，
+    # 显示出来正好是判定线上的数值（0.050 或 0.0496*），课堂讨论容易被舍入问题带偏，所以不让它
+    # 出现在示例数据里。这是对示例数据的要求，不是页面的显示规则。
     borderline = [
         f"{variable} × {gel}"
         for variable, result in reference["variables"].items()
