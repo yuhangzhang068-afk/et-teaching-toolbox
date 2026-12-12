@@ -1,0 +1,26 @@
+{
+  "name": "et-teaching-toolbox",
+  "version": "4.4.0",
+  "private": true,
+  "description": "《ET创新实验》教学工具箱：纯静态教学网站（Week2 引物验证练习、Week4 口腔菌群海报生成）与教师端数据工具",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "http-server . -p 5500 -c-1 -o",
+    "lint": "node scripts/check_syntax.mjs",
+    "test": "npm run lint && npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/unit/",
+    "test:e2e": "node scripts/e2e.mjs test",
+    "test:python": "python3 -m unittest discover -s tests/python -p \"test_*.py\"",
+    "browser:install": "node scripts/e2e.mjs install chromium --only-shell",
+    "privacy": "python3 scripts/check_no_personal_data.py --root .",
+    "data:check": "python3 scripts/generate_synthetic_week4.py --check && python3 scripts/generate_admin_demo_data.py --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "http-server": "^14.1.1"
+  }
+}

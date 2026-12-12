@@ -95,7 +95,7 @@ ET_Teaching_Toolbox/
 | `.claude/` | 开发工具配置，不应对外交付 |
 | `.DS_Store` / `__MACOSX/` | macOS 系统文件 |
 | `.Rhistory` / `.RData` | 本地 R 会话文件 |
-| `node_modules/` | 本项目无 npm 依赖，不应存在 |
+| `node_modules/` | 只放本地开发和测试用的依赖（本地服务器、浏览器自动化测试）。网站运行不依赖它，不应部署 |
 | `scripts/` | 开发工具脚本，非运行时所需 |
 | `docs/` | 开发文档，非运行时所需 |
 | `release/` | 生成的打包临时目录 |
@@ -105,16 +105,23 @@ ET_Teaching_Toolbox/
 
 ## 本地预览方法
 
+网站是纯静态文件，任何静态服务器都可以。首次使用 npm 方式前先运行一次 `npm install`（需要 Node.js 20 或更高版本）。
+
 ```bash
-# 方式 1：Python 3
+# 方式 1：npm（仓库已带本地服务器依赖，会自动打开浏览器）
+npm start
+
+# 方式 2：Python 3
 python3 -m http.server 5500
 
-# 方式 2：Node http-server（如已安装）
+# 方式 3：Node http-server（如已全局安装）
 npx http-server . -p 5500
 
 # 访问地址
 http://localhost:5500
 ```
+
+公开仓库使用合成示例数据。运行测试和重新生成数据的命令见 `package.json` 的 `scripts`（`npm test`、`npm run test:python`、`npm run privacy`）。
 
 ---
 
