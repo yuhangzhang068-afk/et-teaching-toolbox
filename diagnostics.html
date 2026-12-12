@@ -1,0 +1,472 @@
+<!--
+  《ET创新实验》教学工具箱 · 系统诊断 / 部署验收页面
+  Copyright © 2026 张宇航. All rights reserved.
+  本页面仅供部署验收和维护使用，不影响学生正常使用。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统诊断 · 《ET创新实验》教学工具箱</title>
+  <link rel="stylesheet" href="./assets/css/maintainer-nav.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: #f4f6f9;
+      color: #1a2a3a;
+      min-height: 100vh;
+      padding: 40px 24px 60px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 32px;
+      border-bottom: 2px solid #dde3ea;
+      padding-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0a1f3c;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #5a7090;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #dde3ea;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+
+    .section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0a1f3c;
+      margin-bottom: 16px;
+      letter-spacing: 0.03em;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .check-status {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .status-pass  { background: #d4edda; color: #155724; }
+    .status-fail  { background: #f8d7da; color: #721c24; }
+    .status-warn  { background: #fff3cd; color: #856404; }
+    .status-check { background: #e2e8f0; color: #4a5568; }
+
+    .check-label { flex: 1; color: #1a2a3a; }
+    .check-note  { font-size: 12px; color: #6b7c93; margin-top: 2px; }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .summary-pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .summary-fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .summary-warn { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+
+    .info-grid dt { color: #6b7c93; font-weight: 500; }
+    .info-grid dd { color: #1a2a3a; font-family: "SF Mono", "Fira Code", monospace; }
+
+    footer {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #8a9ab0;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .btn-run {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 20px;
+      background: #1a4a8a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .btn-run:hover { background: #1358a8; }
+  </style>
+</head>
+<body>
+
+<!-- ── 维护者工具导航条（container 外，全宽）──────────────────────────── -->
+<nav class="m-nav" style="margin:-40px -24px 0" aria-label="维护者工具导航">
+  <a href="./maintainer.html" class="m-nav-home">← 维护者入口</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./admin.html">数据管理工具</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./teacher-review.html">教师汇总工具</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./diagnostics.html" class="m-nav-current">系统诊断</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./student-preview.html">学生端预览</a>
+</nav>
+
+<div class="container">
+
+  <header style="margin-top:32px;">
+    <h1>系统诊断 · 部署验收</h1>
+    <p>《ET创新实验》教学工具箱 &nbsp;|&nbsp; 本页面仅供部署验收和维护人员使用</p>
+  </header>
+
+  <div id="summaryBar" class="summary-bar summary-warn">
+    <span id="summaryIcon">⏳</span>
+    <span id="summaryText">正在检查中，请稍候…</span>
+  </div>
+
+  <!-- 版本信息 -->
+  <div class="section">
+    <h2>版本信息</h2>
+    <dl class="info-grid" id="versionInfo">
+      <dt>页面版本</dt>
+      <dd id="infoPageVersion">读取中…</dd>
+      <dt>数据版本</dt>
+      <dd id="infoDataVersion">读取中…</dd>
+      <dt>Schema 版本</dt>
+      <dd id="infoSchemaVersion">读取中…</dd>
+      <dt>User Agent</dt>
+      <dd id="infoUA" style="word-break:break-all; font-family:inherit; font-size:12px;">—</dd>
+      <dt>检查时间</dt>
+      <dd id="infoTime">—</dd>
+    </dl>
+  </div>
+
+  <!-- 核心功能检查 -->
+  <div class="section">
+    <h2>核心功能检查</h2>
+    <ul class="check-list" id="coreChecks"></ul>
+  </div>
+
+  <!-- 浏览器能力检查 -->
+  <div class="section">
+    <h2>浏览器能力检查</h2>
+    <ul class="check-list" id="browserChecks"></ul>
+  </div>
+
+  <!-- 依赖库检查 -->
+  <div class="section">
+    <h2>导出依赖检查</h2>
+    <ul class="check-list" id="depChecks">
+      <li class="check-item">
+        <span class="check-status status-check" id="status-html2canvas">?</span>
+        <div class="check-label">
+          html2canvas（PDF/PNG 导出）
+          <div class="check-note">CDN 加载成功后此项变为通过；失败时 PDF 导出将降级为打印模式</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <span class="check-status status-check" id="status-jspdf">?</span>
+        <div class="check-label">
+          jsPDF（PDF 生成）
+          <div class="check-note">CDN 加载成功后此项变为通过；失败时使用浏览器打印兜底</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 手动检查提醒 -->
+  <div class="section">
+    <h2>需人工确认项目</h2>
+    <ul class="check-list">
+      <li class="check-item">
+        <span class="check-status status-warn">!</span>
+        <div class="check-label">
+          Week2 核心流程：Pair 选择、表单输入、判定与草稿保存
+          <div class="check-note">请进入主页面 → Week2 实际操作验证</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <span class="check-status status-warn">!</span>
+        <div class="check-label">
+          Week4 核心流程：班级切换、抽卡、胶图上传、关联分析、海报导出
+          <div class="check-note">请进入主页面 → Week4 实际操作验证</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <span class="check-status status-warn">!</span>
+        <div class="check-label">
+          草稿跨刷新恢复
+          <div class="check-note">填写数据后刷新页面，确认草稿自动恢复</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <span class="check-status status-warn">!</span>
+        <div class="check-label">
+          PDF / PNG 导出在本部署环境可用
+          <div class="check-note">依赖 CDN；学校内网若无法访问 jsDelivr，应提前确认降级方案</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <footer>
+    《ET创新实验》教学工具箱 &nbsp;·&nbsp; 设计、开发与维护：张宇航 &nbsp;·&nbsp; 版权所有 © 2026 张宇航<br>
+    本诊断页面仅供维护使用，不影响学生正常使用。&nbsp;|&nbsp;
+    <a href="maintainer.html" style="color:#1a4a8a;">← 返回维护者入口</a>
+    &nbsp;|&nbsp;
+    <a href="student-preview.html" style="color:#1a4a8a;">学生端预览</a>
+  </footer>
+
+</div>
+
+<script type="module">
+  // 导入数据模块以验证加载
+  let week4Data = null;
+  let week2Data = null;
+  let indexHtml = "";
+  let appControllerSource = "";
+  let schemaVersion = "读取中";
+
+  try {
+    const { WEEK4_DATA } = await import("./assets/js/data/week4-data.js");
+    week4Data = WEEK4_DATA;
+  } catch (e) {
+    console.error("[diagnostics] week4-data 加载失败：", e);
+  }
+
+  try {
+    const { WEEK2_DATA } = await import("./assets/js/data/week2-data.js");
+    week2Data = WEEK2_DATA;
+  } catch (e) {
+    console.error("[diagnostics] week2-data 加载失败：", e);
+  }
+
+  async function fetchText(path) {
+    const response = await fetch(path, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
+    return response.text();
+  }
+
+  try {
+    indexHtml = await fetchText("./index.html");
+  } catch (e) {
+    console.error("[diagnostics] index.html 读取失败：", e);
+  }
+
+  try {
+    appControllerSource = await fetchText("./assets/js/modules/app-controller.js");
+    schemaVersion = appControllerSource.match(/CURRENT_SCHEMA_VERSION\s*=\s*"([^"]+)"/)?.[1] ?? "未能读取";
+  } catch (e) {
+    schemaVersion = "读取失败";
+    console.error("[diagnostics] app-controller.js 读取失败：", e);
+  }
+
+  // ── 版本信息 ────────────────────────────────────────────────────────────────
+
+  const pageVersion = indexHtml.match(/\?v=([\d.]+(?:-rc\d+)?)/)?.[1] ?? "未能读取";
+
+  document.getElementById("infoPageVersion").textContent = pageVersion;
+  document.getElementById("infoDataVersion").textContent =
+    week4Data?.meta?.version ?? "读取失败";
+  document.getElementById("infoSchemaVersion").textContent = schemaVersion;
+  document.getElementById("infoUA").textContent = navigator.userAgent;
+  document.getElementById("infoTime").textContent = new Date().toLocaleString("zh-CN");
+
+  // ── 检查项渲染工具 ──────────────────────────────────────────────────────────
+
+  function makeItem(pass, label, note = "") {
+    const li = document.createElement("li");
+    li.className = "check-item";
+    const status = pass === true ? "pass" : pass === false ? "fail" : "warn";
+    const icon   = pass === true ? "✓"   : pass === false ? "✗"   : "!";
+    li.innerHTML = `
+      <span class="check-status status-${status}">${icon}</span>
+      <div class="check-label">${label}${note ? `<div class="check-note">${note}</div>` : ""}</div>
+    `;
+    return li;
+  }
+
+  // ── 核心功能检查 ────────────────────────────────────────────────────────────
+
+  const coreEl = document.getElementById("coreChecks");
+
+  // Week4 数据加载
+  coreEl.appendChild(makeItem(
+    !!week4Data,
+    "Week4 课程数据加载",
+    week4Data
+      ? `版本 ${week4Data.meta?.version}，${week4Data.meta?.availableClasses?.length ?? "?"}个班级，${week4Data.samples?.length ?? "?"}条样本`
+      : "assets/js/data/week4-data.js 加载失败"
+  ));
+
+  // Week2 数据加载
+  coreEl.appendChild(makeItem(
+    !!week2Data,
+    "Week2 课程数据加载",
+    week2Data
+      ? `${Object.keys(week2Data.pairs ?? {}).length} 对引物数据已加载`
+      : "assets/js/data/week2-data.js 加载失败"
+  ));
+
+  // app-controller schema version
+  coreEl.appendChild(makeItem(
+    schemaVersion !== "读取失败" && schemaVersion !== "未能读取",
+    "主控制器 schema version",
+    schemaVersion !== "读取失败" && schemaVersion !== "未能读取"
+      ? `CURRENT_SCHEMA_VERSION = ${schemaVersion}`
+      : "assets/js/modules/app-controller.js 读取失败或版本号缺失"
+  ));
+
+  const week2BtnExists = /id=["']enterWeek2Btn["']/.test(indexHtml);
+  const week4BtnExists = /id=["']enterWeek4Btn["']/.test(indexHtml);
+
+  coreEl.appendChild(makeItem(
+    week2BtnExists,
+    "Week2 页面入口（enterWeek2Btn）",
+    week2BtnExists ? "index.html 中存在 Week2 入口按钮" : "index.html 中未找到 id=enterWeek2Btn"
+  ));
+
+  coreEl.appendChild(makeItem(
+    week4BtnExists,
+    "Week4 页面入口（enterWeek4Btn）",
+    week4BtnExists ? "index.html 中存在 Week4 入口按钮" : "index.html 中未找到 id=enterWeek4Btn"
+  ));
+
+  // ── 浏览器能力检查 ──────────────────────────────────────────────────────────
+
+  const browserEl = document.getElementById("browserChecks");
+
+  // localStorage
+  let lsOk = false;
+  try {
+    localStorage.setItem("__diag_test__", "1");
+    localStorage.removeItem("__diag_test__");
+    lsOk = true;
+  } catch (e) { /* noop */ }
+  browserEl.appendChild(makeItem(lsOk, "localStorage 可用", lsOk ? "草稿和工作区数据存储正常" : "当前环境禁用了 localStorage，草稿功能将无法使用"));
+
+  // IndexedDB
+  let idbOk = false;
+  try { idbOk = typeof indexedDB !== "undefined" && indexedDB !== null; } catch { /* noop */ }
+  browserEl.appendChild(makeItem(idbOk, "IndexedDB 可用", idbOk ? "大体积工作区导入/导出正常" : "当前环境不支持 IndexedDB"));
+
+  // ES Module support（若能运行到此处即表示支持）
+  browserEl.appendChild(makeItem(true, "ES Module（type=module）", "浏览器支持，当前脚本即为 ES Module"));
+
+  // Blob / URL.createObjectURL
+  let blobOk = false;
+  try { blobOk = typeof URL.createObjectURL === "function"; } catch { /* noop */ }
+  browserEl.appendChild(makeItem(blobOk, "Blob / createObjectURL", blobOk ? "文件导出功能正常" : "不支持 Blob，导出功能受限"));
+
+  // Canvas
+  let canvasOk = false;
+  try {
+    const c = document.createElement("canvas");
+    canvasOk = !!(c.getContext && c.getContext("2d"));
+  } catch { /* noop */ }
+  browserEl.appendChild(makeItem(canvasOk, "Canvas 2D", canvasOk ? "图表渲染与 PNG 导出正常" : "浏览器不支持 Canvas"));
+
+  // ── CDN 依赖检查 ────────────────────────────────────────────────────────────
+
+  const checkLib = (id, condition, name) => {
+    const el = document.getElementById(`status-${id}`);
+    if (condition) {
+      el.className = "check-status status-pass";
+      el.textContent = "✓";
+    } else {
+      el.className = "check-status status-warn";
+      el.textContent = "!";
+    }
+  };
+
+  // 等待 CDN 脚本加载（最多 3 秒）
+  await new Promise(r => setTimeout(r, 2000));
+  checkLib("html2canvas", typeof window.html2canvas === "function", "html2canvas");
+  checkLib("jspdf", typeof window.jspdf !== "undefined" || typeof window.jsPDF !== "undefined", "jsPDF");
+
+  // ── 汇总结果 ────────────────────────────────────────────────────────────────
+
+  const allItems = [
+    !!week4Data,
+    !!week2Data,
+    schemaVersion !== "读取失败" && schemaVersion !== "未能读取",
+    week2BtnExists,
+    week4BtnExists,
+    lsOk,
+    idbOk,
+    blobOk,
+    canvasOk,
+  ];
+  const passCount = allItems.filter(Boolean).length;
+  const failCount = allItems.filter(v => v === false).length;
+
+  const bar = document.getElementById("summaryBar");
+  const icon = document.getElementById("summaryIcon");
+  const text = document.getElementById("summaryText");
+
+  if (failCount === 0) {
+    bar.className = "summary-bar summary-pass";
+    icon.textContent = "✓";
+    text.textContent = `全部 ${passCount} 项自动检查通过，可继续进行人工验收。`;
+  } else {
+    bar.className = "summary-bar summary-fail";
+    icon.textContent = "✗";
+    text.textContent = `发现 ${failCount} 项异常，请检查后再交付学生使用。`;
+  }
+</script>
+
+<!-- CDN 依赖：与 index.html 保持一致 -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+</body>
+</html>

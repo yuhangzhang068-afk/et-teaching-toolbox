@@ -1,0 +1,37 @@
+.DS_Store
+**/.DS_Store
+__MACOSX/
+
+.Rhistory
+.RData
+.Rproj.user/
+
+.claude/
+
+node_modules/
+dist/
+.cache/
+*.tmp
+.bak
+
+release/
+__pycache__/
+*.pyc
+
+# 本地环境变量与密钥
+.env
+.env.*
+*.pem
+
+# 测试与构建产物
+test-results/
+playwright-report/
+coverage/
+
+# 本地生成的演示数据（python3 scripts/generate_admin_demo_data.py）
+docs/demo-data/
+outputs/
+
+# 编辑器
+.vscode/
+.idea/

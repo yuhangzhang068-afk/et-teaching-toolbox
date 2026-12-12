@@ -1,0 +1,93 @@
+/* ============================================================================
+ *  ET Week4 口腔菌群海报生成器 · style.css
+ *  Copyright © 2026 张宇航. All rights reserved.
+ *  v2 优化版（vs v1 主要改动）：
+ *    - 海报相关颜色全部抽成 CSS 变量
+ *    - 新增 3 种主题（蓝/绿/橙）+ 4 种结构（均衡/胶图大/数据大/上下双栏）
+ *    - 新增饼图 SVG 样式与海报版 mini 饼图
+ *    - 新增草稿提示横幅、隐私复选框、导出状态、不平衡提示
+ *    - 新增当前学生行/列高亮
+ * ============================================================================ */
+
+:root {
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #182033;
+  --muted: #647084;
+  --line: #dfe5ef;
+  --primary: #246bfe;
+  --primary-soft: #eaf0ff;
+  --danger: #b42318;
+  --ok: #067647;
+  --warn: #b54708;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.site-header {
+  padding: 36px 48px;
+  background: linear-gradient(135deg, #10233f, #1d4ed8);
+  color: white;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.25;
+}
+
+.subtitle {
+  margin: 14px 0 0;
+  max-width: 880px;
+  font-size: 17px;
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.page-shell {
+  width: min(1120px, calc(100% - 40px));
+  margin: 28px auto 40px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+  margin-bottom: 22px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+}
+
+.hint {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.7;
+}

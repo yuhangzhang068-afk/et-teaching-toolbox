@@ -1,0 +1,108 @@
+<!--
+  《ET创新实验》教学工具箱 · 教师离线汇总工具
+  Copyright © 2026 张宇航. All rights reserved.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教师离线汇总工具 · 《ET创新实验》教学工具箱</title>
+  <link rel="stylesheet" href="./assets/css/teacher-review.css" />
+  <link rel="stylesheet" href="./assets/css/maintainer-nav.css" />
+</head>
+<body>
+  <header class="review-header">
+    <div>
+      <p class="eyebrow">《ET创新实验》 · Week4 · 维护者工具</p>
+      <h1>教师离线汇总工具</h1>
+      <p>本工具仅在浏览器本地读取学生提交包或 workspace JSON，不上传服务器。</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
+      <a class="header-link" href="./maintainer.html">← 维护者入口</a>
+      <a class="header-link" href="./student-preview.html">学生端预览</a>
+    </div>
+  </header>
+
+  <nav class="m-nav" aria-label="维护者工具导航">
+    <a href="./maintainer.html" class="m-nav-home">← 维护者入口</a>
+    <span class="m-nav-sep">|</span>
+    <a href="./admin.html">数据管理工具</a>
+    <span class="m-nav-sep">|</span>
+    <a href="./teacher-review.html" class="m-nav-current">教师汇总工具</a>
+    <span class="m-nav-sep">|</span>
+    <a href="./diagnostics.html">系统诊断</a>
+    <span class="m-nav-sep">|</span>
+    <a href="./student-preview.html">学生端预览</a>
+  </nav>
+
+  <main class="review-main">
+    <section class="review-card">
+      <h2>上传提交文件</h2>
+      <p class="hint">可一次选择多个 <code>workspace.json</code>、<code>metadata.json</code> 或学生提交包 <code>.zip</code>。若 zip 读取失败，请让学生单独提交 workspace.json。</p>
+      <label class="dropzone" id="reviewDropzone">
+        <input id="reviewFileInput" type="file" accept=".json,.zip,application/json,application/zip" multiple />
+        <span>点击选择文件，或拖拽多个文件至此处</span>
+      </label>
+      <div class="actions">
+        <button id="clearReviewBtn" class="btn secondary" type="button">清空结果</button>
+        <button id="exportReviewCsvBtn" class="btn primary" type="button" disabled>导出 CSV 汇总表</button>
+        <button id="exportReviewReportBtn" class="btn primary" type="button" disabled>导出 REVIEW_REPORT</button>
+      </div>
+    </section>
+
+    <section class="review-card">
+      <h2>汇总概况</h2>
+      <div id="reviewStats" class="stats-grid"></div>
+    </section>
+
+    <section class="review-card">
+      <h2>错误 / 警告</h2>
+      <div id="reviewIssues" class="issue-list">尚未上传文件。</div>
+    </section>
+
+    <section class="review-card">
+      <h2>提交汇总表</h2>
+      <div class="table-wrap">
+        <table id="reviewTable">
+          <thead>
+            <tr>
+              <th>className</th>
+              <th>groupId</th>
+              <th>anonymousCode</th>
+              <th>memberRank</th>
+              <th>selectedIndex</th>
+              <th>posterTitle</th>
+              <th>exportTime</th>
+              <th>hasMatrix</th>
+              <th>hasConclusion</th>
+              <th>hasGelInterpretation</th>
+              <th>warningCount</th>
+              <th>errorCount</th>
+              <th>sourceFileName</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="review-card">
+      <h2>使用说明</h2>
+      <ol>
+        <li>收集学生导出的标准提交包 zip，或包内的 workspace.json。</li>
+        <li>在本页一次性上传多个文件，工具会在本地解析并生成汇总表。</li>
+        <li>先检查错误和警告，再导出 CSV 或 REVIEW_REPORT 留档。</li>
+        <li>本工具不保存、不上传、不自动发布任何学生提交内容。</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="review-footer">
+    《ET创新实验》教学工具箱 · 教师离线汇总工具 · 版权所有 © 2026 张宇航。
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script type="module" src="./assets/js/modules/teacher-review/teacher-review-app.js?v=4.3.0"></script>
+</body>
+</html>

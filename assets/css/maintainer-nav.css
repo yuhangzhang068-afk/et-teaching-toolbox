@@ -1,0 +1,56 @@
+/*
+ * 《ET创新实验》教学工具箱 · 维护者工具导航条
+ * Copyright © 2026 张宇航. All rights reserved.
+ * 仅用于 maintainer.html / admin.html / teacher-review.html / diagnostics.html
+ * 不应包含在学生端部署包（student-deploy-package）中。
+ */
+
+.m-nav {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  font-size: 13px;
+  min-height: 38px;
+}
+
+.m-nav a {
+  color: #94a3b8;
+  text-decoration: none;
+  padding: 9px 14px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color .12s, border-color .12s;
+  line-height: 1;
+}
+
+.m-nav a:hover {
+  color: #e2e8f0;
+  border-bottom-color: #475569;
+}
+
+/* 当前页面高亮 */
+.m-nav a.m-nav-current {
+  color: #dbeafe;
+  font-weight: 600;
+  border-bottom-color: #3b82f6;
+}
+
+/* 首个链接（← 维护者入口）样式加强 */
+.m-nav a.m-nav-home {
+  color: #7dd3fc;
+  padding-left: 0;
+}
+
+.m-nav a.m-nav-home:hover {
+  color: #bae6fd;
+}
+
+.m-nav-sep {
+  color: #334155;
+  padding: 0 2px;
+  user-select: none;
+}

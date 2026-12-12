@@ -1,0 +1,862 @@
+<!--
+  《ET创新实验》教学工具箱 · 维护者学生端预览页面
+  版权所有 © 2026 张宇航。
+  本文件仅包含于 maintainer-toolkit-package，供教师/助教检查学生端效果。
+  不应包含在 student-deploy-package 中；正式学生访问请使用 index.html。
+  Copyright © 2026 Yuhang Zhang. For authorized teaching use only.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[维护者预览] 《ET创新实验》教学工具箱</title>
+  <link rel="stylesheet" href="./assets/css/base.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/week4.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/poster.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/raw-data-modal.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/components.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/layout.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/week2.css?v=4.4.0" />
+  <link rel="stylesheet" href="./assets/css/maintainer-nav.css" />
+  <style>
+    /* ── 维护者预览条（仅 student-preview.html，不在正式 index.html 中）── */
+    .maintainer-preview-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 99999;
+      background: #0f172a;
+      border-bottom: 2px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      height: 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: #94a3b8;
+      box-sizing: border-box;
+    }
+    .maintainer-preview-bar-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .maintainer-preview-bar-badge {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      border: 1px solid #2d5a8e;
+      border-radius: 4px;
+      padding: 1px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .maintainer-preview-bar a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .maintainer-preview-bar a:hover { color: #bae6fd; text-decoration: underline; }
+    /* body 顶部留出预览条高度 */
+    body { padding-top: 36px !important; }
+  </style>
+</head>
+
+<body>
+  <!-- 维护者预览条：仅在 student-preview.html 中显示，不影响正式 index.html -->
+  <div class="maintainer-preview-bar" role="banner" aria-label="维护者预览模式提示">
+    <div class="maintainer-preview-bar-label">
+      <span class="maintainer-preview-bar-badge">维护者预览</span>
+      <span>当前为维护者工具包中的学生端预览页面，仅供教师/助教检查效果，不影响正式学生部署包。</span>
+    </div>
+    <a href="./maintainer.html">← 返回维护者入口</a>
+  </div>
+
+  <div id="landingPage" class="app-page landing-page">
+    <header class="site-header landing-header">
+      <div>
+        <p class="eyebrow">《ET创新实验》 · 教学工具箱</p>
+        <h1>《ET创新实验》教学工具箱</h1>
+        <p class="subtitle">请选择本次课堂任务</p>
+      </div>
+    </header>
+
+    <main class="page-shell landing-shell">
+      <section class="toolbox-grid" aria-label="课程周次选择">
+        <article class="toolbox-card">
+          <div class="toolbox-week">Week2</div>
+          <h2>NCBI Primer-BLAST 引物验证</h2>
+          <p>输入 Primer-BLAST 结果，自动完成引物适用性判定。</p>
+          <button id="enterWeek2Btn" class="btn primary" type="button">进入 Week2</button>
+        </article>
+
+        <article class="toolbox-card">
+          <div class="toolbox-week">Week4</div>
+          <h2>口腔菌群特征探究海报生成器</h2>
+          <p>整合问卷、胶图矩阵和分析图表，生成课程海报。</p>
+          <button id="enterWeek4Btn" class="btn primary" type="button">进入 Week4</button>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer landing-footer">
+      <p class="footer-copyright">《ET创新实验》教学工具箱 &nbsp;·&nbsp; 设计、开发与维护：张宇航 &nbsp;·&nbsp; 版权所有 © 2026 张宇航。仅限课程教学使用，未经书面许可不得复制、转让、公开发布、改编或用于其他课程 / 商业用途。</p>
+    </footer>
+  </div>
+
+  <div id="week2Page" class="app-page week2-page" hidden>
+    <header class="site-header week-header">
+      <div>
+        <p class="eyebrow">《ET创新实验》 · Week2</p>
+        <h1>NCBI Primer-BLAST 引物验证练习</h1>
+        <p class="subtitle">
+          选择一对引物，完成一轮 Primer-BLAST 检索后输入关键结果；网页负责整理数据和提示风险，最终判断由你自己完成。
+        </p>
+      </div>
+      <button class="btn secondary page-back-btn" type="button" data-route="landing">返回周次选择</button>
+    </header>
+
+    <main class="page-shell week2-shell">
+      <div id="week2DraftBanner" class="draft-banner" hidden>
+        <div class="draft-banner-text">
+          检测到上次未完成的 Week2 引物验证记录。是否恢复？
+        </div>
+        <div class="draft-banner-actions">
+          <button id="week2RestoreDraftBtn" class="btn primary" type="button">恢复上次内容</button>
+          <button id="week2DiscardDraftBtn" class="btn secondary" type="button">忽略并重新填写</button>
+        </div>
+      </div>
+
+      <section class="week2-intro-card">
+        <div class="story-prologue-kicker">Primer-BLAST 一轮验证</div>
+        <h2>把页面结果整理成可判断的实验记录</h2>
+        <p>
+          本练习只要求记录与案例设计目标最相关的一轮结果。先确认是否命中目标产物，再看长度、Graphic view 落位和 Detailed primer reports 理化参数。
+        </p>
+        <div class="week2-flow-strip" aria-label="Week2 操作流程">
+          <span>选择 Pair</span>
+          <span>复制引物</span>
+          <span>输入结果</span>
+          <span>辅助提示</span>
+          <span>保存记录</span>
+          <span>完整导出</span>
+        </div>
+      </section>
+
+      <section class="card week2-step-card" id="week2Step1" data-step="1">
+        <h2><span class="step-badge">1</span>第 1 步：选择引物案例</h2>
+        <p class="hint">从 Pair A-Pair I 中选择本次练习案例。先选 Pair，是为了确认本次验证的设计目标和 Organism。</p>
+
+        <form class="form-grid week2-student-form">
+          <label>
+            匿名编码
+            <input id="week2AnonymousCode" type="text" placeholder="例如 A01" />
+          </label>
+          <label>
+            组号
+            <select id="week2GroupNumber">
+              <option value="">请选择组号</option>
+              <option value="第 1 组">第 1 组</option>
+              <option value="第 2 组">第 2 组</option>
+              <option value="第 3 组">第 3 组</option>
+              <option value="第 4 组">第 4 组</option>
+            </select>
+          </label>
+          <label>
+            组内序号
+            <select id="week2MemberRank">
+              <option value="">请选择序号</option>
+              <option value="S1">S1</option>
+              <option value="S2">S2</option>
+              <option value="S3">S3</option>
+              <option value="S4">S4</option>
+            </select>
+          </label>
+        </form>
+
+        <div id="week2ProgressPanel" class="week2-progress-panel" aria-live="polite"></div>
+
+        <div class="week2-selector-row">
+          <label>
+            快速选择 Pair
+            <select id="week2PairSelect"></select>
+          </label>
+        </div>
+
+        <div id="week2PairGrid" class="primer-card-grid" aria-label="引物案例列表"></div>
+
+        <div id="week2PairDetail" class="primer-detail-card">
+          正在读取引物案例……
+        </div>
+
+        <details class="iupac-card">
+          <summary>IUPAC 简并碱基速查</summary>
+          <div id="week2IupacGrid" class="iupac-grid"></div>
+          <p class="iupac-ncbi-note">
+            注意：NCBI Primer-BLAST 输入框可能不能直接识别简并碱基。课堂练习中，遇到 Y、R、N、W、H、V 等简并碱基时，可根据上表将其临时替换为所代表碱基中的任意一个再进行检索（例如 Y 替换为 C 或 T，R 替换为 A 或 G）。这只是课堂练习的处理方式，不代表正式引物设计中可以随意替换而不记录。引物原始序列会保留在本页面中，不受影响。
+          </p>
+        </details>
+      </section>
+
+      <section class="card week2-step-card" id="week2Step2" data-step="2">
+        <h2><span class="step-badge">2</span>第 2 步：打开 Primer-BLAST 并完成一轮检索</h2>
+        <p class="hint">这一步只做一轮检索，把本案例的引物和物种条件填入网页即可。</p>
+        <div class="week2-action-layout">
+          <ol class="week2-instruction-list">
+            <li>打开 NCBI Primer-BLAST。</li>
+            <li>填入 Forward primer 和 Reverse primer。</li>
+            <li>若本案例提供 PCR Template，则填写；若显示“不填”，则留空。</li>
+            <li>Organism 按本案例给出的内容填写。</li>
+            <li>Organism 粘贴到 NCBI 对应输入框后，请稍等 2–3 秒，待下拉候选项出现后，选择与本案例一致的 Organism（taxid:数字）条目。</li>
+            <li>Database 选择 RefSeq representative genomes。</li>
+            <li>点击 Get Primers，等待结果页面。</li>
+          </ol>
+          <a class="btn primary ncbi-link" href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener noreferrer">
+            打开 NCBI Primer-BLAST
+          </a>
+        </div>
+      </section>
+
+      <section class="card week2-step-card" id="week2Step3" data-step="3">
+        <h2><span class="step-badge">3</span>第 3 步：输入 Primer-BLAST 页面结果</h2>
+        <p class="hint">这里只记录页面上最关键的证据，不需要统计所有非目标结果；数字框只填数字，不需要填写单位。</p>
+        <p class="hint">如果结果页出现多个产物，请优先记录与本案例设计目标最相关的一项：有预期长度时，优先选择长度最接近预期的产物；有 PCR Template 时，还需优先选择位于目标区域的产物；无预期长度时，记录最能反映本案例观察重点的产物。</p>
+
+        <div class="week2-result-inputs">
+          <fieldset class="week2-fieldset">
+            <legend>A. 是否命中目标产物</legend>
+            <label class="radio-pill">
+              <input type="radio" name="week2Hit" value="yes" />
+              <span>是</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="week2Hit" value="no" />
+              <span>否</span>
+            </label>
+          </fieldset>
+
+          <label>
+            B. 实际产物长度
+            <input id="week2ProductLength" type="number" min="0" step="1" placeholder="只填数字" />
+            <span id="week2ProductLengthHelp" class="input-help">单位：bp</span>
+          </label>
+
+          <div id="week2LocationRow">
+            <label>
+              C. 产物落位
+              <select id="week2LocationSelect"></select>
+            </label>
+            <span id="week2LocationNA" class="input-help" hidden>本案例不要求判断产物落位</span>
+          </div>
+        </div>
+
+        <div class="primer-param-grid" aria-label="引物理化参数输入">
+          <section class="primer-param-card">
+            <h3>Forward primer 理化参数</h3>
+            <div class="param-grid">
+              <label>
+                长度
+                <input id="week2ForwardLength" type="number" min="0" step="1" placeholder="只填数字" />
+                <span class="input-help">单位：nt</span>
+              </label>
+              <label>
+                Tm
+                <input id="week2ForwardTm" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">单位：℃</span>
+              </label>
+              <label>
+                GC
+                <input id="week2ForwardGc" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">单位：%</span>
+              </label>
+              <label>
+                Self complementarity
+                <input id="week2ForwardSelf" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">无单位</span>
+              </label>
+              <label>
+                Self 3′ complementarity
+                <input id="week2ForwardSelf3" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">无单位</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="primer-param-card">
+            <h3>Reverse primer 理化参数</h3>
+            <div class="param-grid">
+              <label>
+                长度
+                <input id="week2ReverseLength" type="number" min="0" step="1" placeholder="只填数字" />
+                <span class="input-help">单位：nt</span>
+              </label>
+              <label>
+                Tm
+                <input id="week2ReverseTm" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">单位：℃</span>
+              </label>
+              <label>
+                GC
+                <input id="week2ReverseGc" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">单位：%</span>
+              </label>
+              <label>
+                Self complementarity
+                <input id="week2ReverseSelf" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">无单位</span>
+              </label>
+              <label>
+                Self 3′ complementarity
+                <input id="week2ReverseSelf3" type="number" step="0.1" placeholder="只填数字" />
+                <span class="input-help">无单位</span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <details class="teaching-details">
+          <summary>怎么看理化参数？</summary>
+          <ul>
+            <li>引物长度建议在 18–25 nt；过短或过长都可能影响特异性和扩增效率。</li>
+            <li>GC% 建议在 40%–60%；极端偏高或偏低都可能影响结合稳定性。</li>
+            <li>正反引物 Tm 差应 ≤5°C；差太大时，退火条件不容易同时兼顾。</li>
+            <li>Self complementarity 应 ≤8；Self 3′ complementarity 应 ≤3，偏高时要警惕引物自身互补或二聚体风险。</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="card week2-step-card" id="week2Step4" data-step="4">
+        <h2><span class="step-badge">4</span>第 4 步：系统辅助提示</h2>
+        <p class="hint">系统只整理数据并提示可能需要关注的项目，最终是否合格和是否适合由你在第 5 步自己判断。</p>
+        <div id="week2JudgePanel" class="judge-panel"></div>
+        <details class="teaching-details">
+          <summary>课堂统一阈值</summary>
+          <ul>
+            <li>有预期长度时：实际长度与预期长度差异 ≤10% 通常不触发长度提醒。</li>
+            <li>无预期长度时：实际产物长度 ≤1500 bp 通常不触发长度提醒。</li>
+            <li>理化参数：长度 18–25 nt，GC% 40%–60%，Tm 差 ≤5°C，Self complementarity ≤8，Self 3′ complementarity ≤3。</li>
+          </ul>
+        </details>
+        <details class="teaching-details">
+          <summary>为什么文献引物也可能触发提醒？</summary>
+          <p>
+            本练习采用的是课堂统一的快速筛查标准，主要用于发现引物设计中的潜在风险。部分传统文献引物虽然在真实实验中曾被使用，但按现代 Primer-BLAST 和理化参数标准重新检查时，仍可能触发个别提醒。因此，系统提示不代表该引物一定无法扩增，而是提示其在特异性、落位或理化参数方面存在需要关注的风险；最终是否可用仍需结合实际 PCR 和凝胶电泳结果判断。
+          </p>
+        </details>
+      </section>
+
+      <section class="card week2-step-card" id="week2Step5" data-step="5">
+        <h2><span class="step-badge">5</span>第 5 步：学生判定与提交记录</h2>
+        <p class="hint">先根据第 3 步数据和第 4 步提示完成自己的判断，再保存当前 Pair。为方便统一提交，本页面需完成 9 对引物后再一次性导出完整结果。</p>
+        <div class="student-judgement-panel">
+          <div class="student-judgement-grid">
+            <label>
+              靶向性
+              <select id="week2StudentTargeting">
+                <option value="">请选择</option>
+                <option value="合格">合格</option>
+                <option value="不合格">不合格</option>
+              </select>
+            </label>
+            <label>
+              产物长度
+              <select id="week2StudentProductLength">
+                <option value="">请选择</option>
+                <option value="合格">合格</option>
+                <option value="不合格">不合格</option>
+              </select>
+            </label>
+            <label>
+              靶点逻辑
+              <select id="week2StudentTargetLogic">
+                <option value="">请选择</option>
+                <option value="合格">合格</option>
+                <option value="不合格">不合格</option>
+                <option value="不考察">不考察</option>
+              </select>
+            </label>
+            <label>
+              理化参数
+              <select id="week2StudentPrimerParams">
+                <option value="">请选择</option>
+                <option value="合格">合格</option>
+                <option value="不合格">不合格</option>
+              </select>
+            </label>
+            <label>
+              综合判定
+              <select id="week2StudentOverall">
+                <option value="">请选择</option>
+                <option value="适合">适合</option>
+                <option value="不适合">不适合</option>
+              </select>
+            </label>
+          </div>
+          <label class="student-rationale-field">
+            一句话依据
+            <textarea id="week2StudentRationale" rows="3" maxlength="160" placeholder="请用一句话写出你的判断依据"></textarea>
+          </label>
+        </div>
+        <div class="week2-export-toolbar no-print">
+          <button id="week2SavePairBtn" class="btn primary" type="button">保存当前 Pair 结果</button>
+          <button id="week2ToggleCompletionBtn" class="btn secondary" type="button">查看 9 对完成情况</button>
+          <button id="week2ExportJsonBtn" class="btn secondary" type="button">导出 9 对完整结果 JSON</button>
+          <button id="week2PrintBtn" class="btn secondary" type="button">导出 / 打印 9 对完整结果 PDF</button>
+          <button id="week2CopySummaryBtn" class="btn secondary" type="button">复制 9 对结果摘要</button>
+        </div>
+        <div id="week2Status" class="export-status"></div>
+        <div id="week2CompletionPanel" class="week2-completion-panel" hidden></div>
+        <div id="week2ResultCard" class="week2-result-card"></div>
+        <div id="week2FullReport" class="week2-full-report"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>本网页为《ET创新实验》课程教学用途。所有记录与草稿均保存在本机浏览器中，不会提交到服务器。</p>
+      <p class="footer-copyright">《ET创新实验》教学工具箱 &nbsp;·&nbsp; 设计、开发与维护：张宇航 &nbsp;·&nbsp; 版权所有 © 2026 张宇航。仅限课程教学使用，未经书面许可不得复制、转让、公开发布、改编或用于其他课程 / 商业用途。</p>
+    </footer>
+  </div>
+
+  <div id="week4Page" class="app-page week4-page" hidden>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">《ET创新实验》 · Week4</p>
+      <h1>人体口腔菌群特征探究</h1>
+      <p class="subtitle">
+        本网页用于整合问卷指数、PCR/胶图 0/1 结果和学生上传胶图，辅助生成课程海报。
+      </p>
+    </div>
+    <button class="btn secondary page-back-btn" type="button" data-route="landing">返回周次选择</button>
+  </header>
+
+  <nav id="stepNavBar" class="step-nav-bar" aria-label="任务进度">
+    <div class="step-nav-inner">
+      <div class="step-nav-track" aria-hidden="true">
+        <div id="stepNavTrackFill" class="step-nav-track-fill"></div>
+      </div>
+      <ol id="stepNavList" class="step-nav-list" role="list"></ol>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <!-- 草稿恢复提示，由 JS 在检测到本地草稿时显示 -->
+    <div id="draftRestoreBanner" class="draft-banner" hidden>
+      <div class="draft-banner-text">
+        检测到上次未完成的工作区数据（标题、成员、文字说明、矩阵填写等）。是否恢复？
+      </div>
+      <div class="draft-banner-actions">
+        <button id="restoreDraftBtn" class="btn primary" type="button">恢复上次内容</button>
+        <button id="discardDraftBtn" class="btn secondary" type="button">忽略并重新填写</button>
+      </div>
+    </div>
+
+
+    <section class="story-prologue-card" aria-label="本次网页任务故事线">
+      <div class="story-prologue-kicker">菌菌的任务线</div>
+      <h2>从一张问卷和一张胶图，讲出一个微生态证据故事</h2>
+      <p>
+        这不是“填完表格就结束”的网站。你们会先确认数据来源，再抽取本组研究主题，
+        观察问卷行为线索，读取 PCR/胶图证据，把胶图转成 0/1 矩阵，最后整理成一张可以展示的科研海报。
+      </p>
+      <div class="story-route">
+        <span>数据可信</span>
+        <span>研究主题</span>
+        <span>行为线索</span>
+        <span>菌群证据</span>
+        <span>海报表达</span>
+      </div>
+    </section>
+
+    <section class="card" data-step="1" data-step-key="data" id="stepCard1">
+      <h2>第 1 步：数据读取检查</h2>
+      <p class="hint">
+        <strong>数据已由老师提前上传好，同学们无需自行上传文件或配置环境。</strong>只需检查下方各项是否均显示"正常"即可。如果所有项目均正常，直接进入第 2 步填写基础信息。
+      </p>
+
+      <div id="dataCheckPanel" class="check-panel">
+        正在检查数据……
+      </div>
+    </section>
+
+    <section class="card" data-step="2" data-step-key="basic" id="stepCard2">
+      <h2>第 2 步：基础信息填写</h2>
+      <p class="hint">
+        请按顺序填写班级、组号和小组成员姓名；匿名编码为可选项。若不选择匿名编码，网页将仅进行小组层面的统计展示，不显示个人定位。
+      </p>
+
+      <form id="basicForm" class="form-grid">
+        <label>
+          班级
+          <select id="classSelect">
+            <option value="示例班A">示例班A</option>
+            <option value="示例班B">示例班B</option>
+            <option value="示例班C" selected>示例班C</option>
+            <option value="示例班D">示例班D</option>
+          </select>
+        </label>
+
+        <label>
+          组号
+          <select id="groupSelect">
+            <option value="">请选择组号</option>
+          </select>
+        </label>
+
+        <label>
+          匿名编码
+          <select id="sampleSelect">
+            <option value="">可不选择匿名编码</option>
+          </select>
+          <span class="input-help">不选择匿名编码时，后续的组内序号也无需填写，直接跳过即可。</span>
+        </label>
+
+        <label id="memberRankLabel" hidden>
+          组内序号
+          <select id="memberRankSelect">
+            <option value="">请选择组内序号</option>
+          </select>
+          <span class="input-help">选择你在当前小组中的编号，选项会按该组实际人数生成。</span>
+        </label>
+
+        <label class="full-width">
+          小组成员姓名
+          <input
+            id="memberNames"
+            type="text"
+            placeholder="例如：张三、李四、王五"
+          />
+          <span class="input-help">
+            请用顿号、中文逗号或英文逗号分隔；例如：张三、李四、王五。
+            <strong>隐私提醒：</strong>本海报会公开展示。如不希望显示真实姓名，可勾选下方选项，海报上仅显示"第 X 组成员"占位。
+          </span>
+          <label class="checkbox-row">
+            <input id="hideMemberNames" type="checkbox" />
+            <span>在海报中隐藏真实姓名（仅显示"第 X 组成员"占位）</span>
+          </label>
+        </label>
+
+        <label class="full-width">
+          海报标题
+          <input
+            id="posterTitle"
+            type="text"
+            placeholder="例如：本组问卷线索与口腔菌群检出特征分析"
+          />
+        </label>
+      </form>
+
+      <div id="samplePreview" class="preview-box">
+        请选择组号；匿名编码可选。
+      </div>
+    </section>
+
+    <section class="card" data-step="3" data-step-key="lottery" id="stepCard3">
+      <h2>第 3 步：组别指标抽签</h2>
+      <p class="hint">
+        本网站采用任务卡完成抽签。每个组会分配到 1 个指标，4 个组之间指标不重复。
+      </p>
+
+      <div id="lotteryPanel" class="lottery-panel">
+        请先在上方选择组号。
+      </div>
+    </section>
+
+    <section class="card" data-step="4" data-step-key="charts" id="stepCard4">
+      <h2>第 4 步：单题分布图</h2>
+      <p class="hint">
+        本模块始终展示本组抽中指标所包含题目的全部教学样本合并分布（各教学班级），不受第 5 步分析变量选择影响。若已选择匿名编码，图中会标注该样本所在选项；若未选择匿名编码，则仅展示合并总体分布。
+        <strong>此处选择的展示方式（条形图 / 饼图 / 都显示）也会同步应用到海报。</strong>
+      </p>
+
+      <div class="toolbar">
+        <label>
+          海报中单题图展示方式
+          <select id="chartModeSelect">
+            <option value="bar">只显示条形分布图</option>
+            <option value="pie">只显示饼图</option>
+            <option value="both">条形分布图 + 饼图都显示</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="questionChartPanel" class="question-chart-panel">
+        请先选择组号；匿名编码可选。
+      </div>
+    </section>
+
+    <section class="card" data-step="5" data-step-key="association" id="stepCard5">
+      <h2>第 5 步：指数高低分 × 胶图结果分析</h2>
+      <p class="hint">
+        本模块可选择任一综合指数或任一单题变量，使用全部教学样本（各教学班级）的完整胶图数据进行 2×2 列联分析（16S 为内参，不纳入统计检验）。课堂采用保守规则：总样本量 ≥ 40、所有理论频数 ≥ 5 且所有观察频数 ≥ 5 时使用 Pearson 卡方检验；否则使用 Fisher 精确检验。若已选择匿名编码，需点击确认按钮后，该分析变量才会进入最终海报；若未选择匿名编码，网页可自由查看其他变量，但海报固定使用本组抽中指标。
+      </p>
+
+      <div class="toolbar analysis-toolbar">
+        <label>
+          当前分析变量
+          <select id="analysisVariableSelect">
+            <option value="">请先选择组号</option>
+          </select>
+        </label>
+        <button id="viewRawDataBtn" class="btn secondary" type="button" disabled>
+          查看该变量原始数据
+        </button>
+        <div class="analysis-lock-box" id="analysisLockBox" hidden>
+          <button id="lockPosterVariableBtn" class="btn primary" type="button">
+            确认将当前分析变量用于海报
+          </button>
+          <div id="lockedPosterVariableStatus" class="lock-status">
+            已选择匿名编码后，可将当前分析变量锁定到最终海报；锁定后仍可再次更改。
+          </div>
+        </div>
+      </div>
+
+      <div id="associationPanel" class="association-panel">
+        请先选择组号；匿名编码可选。
+      </div>
+    </section>
+
+    <section class="card" data-step="6" data-step-key="matrix" id="stepCard6">
+      <h2>第 6 步：胶图上传与本组 0/1 矩阵</h2>
+      <p class="hint">
+        本模块用于上传本组胶图，并填写本组样本的 0/1 条带判断矩阵。第一次提交会与教师核实数据比对；如有差异，网站会提示并允许修改一次。
+      </p>
+
+      <div class="upload-grid">
+        <label class="full-width">
+          上传本组胶图 PNG / JPG
+          <input id="gelImageInput" type="file" accept="image/png,image/jpeg,image/jpg" />
+          <span class="input-help">
+            上传前请先在 PPT 或图片编辑工具中整理胶图：标注 Marker size、各泳道对应的检测对象名称、样本名称/编号和必要方向信息；网站仅按原图展示，不自动识别或修饰条带。
+          </span>
+        </label>
+
+        <label class="full-width">
+          胶图结果解释
+          <textarea
+            id="gelInterpretation"
+            maxlength="90"
+            placeholder="示例：NTC未见条带，阳性对照均检出；本组16S内参部分样本阳性，目标条带位于预期大小附近，个别泳道条带较弱。限 90 字。"
+          ></textarea>
+          <span class="textarea-counter" id="gelInterpretationCounter">0 / 90</span>
+        </label>
+      </div>
+
+      <div id="gelPreviewPanel" class="gel-preview-panel">
+        尚未上传胶图。
+      </div>
+
+      <div id="groupMatrixPanel" class="group-matrix-panel">
+        请先选择组号；匿名编码可选。
+      </div>
+
+      <div id="matrixValidationMessage" class="matrix-validation-message">
+      </div>
+    </section>
+
+    <section class="card" data-step="7" data-step-key="poster" id="stepCard7">
+      <h2>第 7 步：海报预览与导出</h2>
+      <p class="hint">
+        本模块会把基础信息、胶图结果判读、当前分析变量、单题分布、2×2 列联分析和结果讨论整合成海报预览。
+        排版可从 12 种"结构 × 配色"组合中选择；导出时会捕获完整海报并等比缩放到 A4 横版 PDF。
+      </p>
+
+      <div class="poster-conclusion-input">
+        <label class="full-width">
+          结果与讨论
+          <textarea
+            id="studentConclusion"
+            maxlength="120"
+            placeholder="示例：本组胶图结果提示部分目标菌存在检出差异；当前分析变量与若干检测对象呈探索性关联线索，但样本量较小，不能作因果推断。限 120 字。"
+          ></textarea>
+          <span class="textarea-counter" id="studentConclusionCounter">0 / 120</span>
+        </label>
+      </div>
+
+      <div id="prePosterChecklist" class="pre-poster-checklist" aria-label="海报生成前的完成度自检">
+        <div class="pre-poster-checklist-head">
+          <span class="pre-poster-checklist-title">生成前自检</span>
+          <span class="pre-poster-checklist-count" id="prePosterChecklistCount">0 / 5</span>
+        </div>
+        <ul id="prePosterChecklistList" class="pre-poster-checklist-list"></ul>
+      </div>
+
+      <div class="poster-preview-toolbar">
+        <label>
+          海报排版样式（结构 × 配色 = 12 种）
+          <select id="posterLayoutSelect">
+            <optgroup label="均衡：胶图与数据各占一半">
+              <option value="balanced-blue">均衡 · 科研蓝</option>
+              <option value="balanced-green">均衡 · 墨绿</option>
+              <option value="balanced-orange">均衡 · 暖橙</option>
+            </optgroup>
+            <optgroup label="胶图大：胶图区域更突出">
+              <option value="gelFirst-blue">胶图大 · 科研蓝</option>
+              <option value="gelFirst-green">胶图大 · 墨绿</option>
+              <option value="gelFirst-orange">胶图大 · 暖橙</option>
+            </optgroup>
+            <optgroup label="数据大：分析图表更突出">
+              <option value="dataFirst-blue">数据大 · 科研蓝</option>
+              <option value="dataFirst-green">数据大 · 墨绿</option>
+              <option value="dataFirst-orange">数据大 · 暖橙</option>
+            </optgroup>
+            <optgroup label="上下双栏：单栏纵向布局">
+              <option value="stacked-blue">上下双栏 · 科研蓝</option>
+              <option value="stacked-green">上下双栏 · 墨绿</option>
+              <option value="stacked-orange">上下双栏 · 暖橙</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <button id="generatePosterButton" class="btn primary" type="button">
+          生成 / 刷新海报预览
+        </button>
+        <button id="exportPdfButton" class="btn secondary" type="button">
+          导出 PDF
+        </button>
+        <button id="exportPngButton" class="btn secondary" type="button">
+          导出 PNG（备用，需导图库）
+        </button>
+<button id="exportWorkspaceBtn" class="btn secondary" type="button">
+导出工作区数据 JSON
+</button>
+<label class="btn secondary workspace-import-label">
+导入工作区数据 JSON
+<input type="file" id="importWorkspaceInput" accept=".json" />
+</label>
+<button id="exportSubmissionPkgBtn" class="btn primary submission-pkg-btn" type="button">
+  导出课程提交包
+</button>
+      </div>
+
+      <div class="export-tip">提示：先点击“生成 / 刷新海报预览”核对内容，再导出 PDF。如需修改，可返回对应步骤调整后重新生成。</div>
+      <div id="exportStatus" class="export-status"></div>
+
+      <div id="posterPreviewPanel" class="poster-preview-panel">
+        请先完成基础信息、胶图上传和本组 0/1 矩阵确认，然后点击"生成 / 刷新海报预览"。
+      </div>
+    </section>
+  </main>
+
+  <!-- 通用确认模态框：用于胶图上传确认、二次提交矩阵的差异确认和小组核对提醒 -->
+  <div id="confirmModalOverlay" class="confirm-modal-overlay" hidden>
+    <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <h3 id="confirmModalTitle" class="confirm-modal-title">确认</h3>
+      <div id="confirmModalBody" class="confirm-modal-body"></div>
+      <div class="confirm-modal-actions">
+        <button id="confirmModalCancelBtn" class="btn secondary" type="button">取消</button>
+        <button id="confirmModalOkBtn" class="btn primary" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rawDataModalOverlay" class="raw-data-modal-overlay" hidden>
+    <div class="raw-data-modal" role="dialog" aria-modal="true" aria-labelledby="rawDataModalTitle">
+      <div class="raw-data-modal-head">
+        <h3 id="rawDataModalTitle" class="raw-data-modal-title">原始数据概览</h3>
+        <button id="rawDataModalCloseBtn" class="raw-data-modal-close" type="button" aria-label="关闭原始数据概览">×</button>
+      </div>
+      <div id="rawDataModalBody" class="raw-data-modal-body"></div>
+    </div>
+  </div>
+
+
+  <div id="junjunGuideDock" class="junjun-guide-dock" aria-live="polite">
+    <button id="junjunGuideToggle" class="junjun-guide-toggle" type="button" aria-expanded="true">收起菌菌</button>
+    <div class="junjun-guide-card">
+      <div class="junjun-guide-head">
+        <div class="junjun-mascot junjun-mascot-mini" aria-hidden="true">
+          <div class="junjun-bud"></div>
+          <div class="junjun-body">
+            <span class="junjun-eye left"></span>
+            <span class="junjun-eye right"></span>
+            <span class="junjun-mouth"></span>
+            <span class="junjun-blush left"></span>
+            <span class="junjun-blush right"></span>
+          </div>
+        </div>
+        <div class="junjun-guide-titlebox">
+          <div class="junjun-guide-title">菌菌 · 探索助手</div>
+          <div id="junjunGuideStep" class="junjun-guide-step">欢迎来到 Week4 探索站</div>
+        </div>
+      </div>
+      <div id="junjunGuideMessage" class="junjun-guide-message">
+        先确认数据读取正常，再填写组号；匿名编码可按需选择。之后摸牌抽签，我会尽量只在关键步骤提醒你。
+      </div>
+      <div id="junjunGuideHint" class="junjun-guide-hint">教学提示：这个网站所有分析都在本机浏览器完成，不会上传到服务器。</div>
+      <div id="junjunStoryProgress" class="junjun-story-progress" aria-label="任务进度"></div>
+    </div>
+  </div>
+
+  <div id="lotteryCinematicOverlay" class="lottery-cinematic-overlay" hidden>
+    <div class="lottery-cinematic" role="dialog" aria-modal="true" aria-labelledby="lotteryCinematicTitle">
+      <button id="lotteryCinematicClose" class="lottery-cinematic-close" type="button" aria-label="关闭揭晓界面">×</button>
+      <div class="lottery-cinematic-inner">
+        <div class="lottery-cinematic-bg"></div>
+        <div class="lottery-cinematic-particles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="lottery-cinematic-topline">菌菌的实验任务卡池</div>
+        <div class="lottery-cinematic-stage">
+          <div class="lottery-cinematic-sidekick">
+            <div class="junjun-mascot junjun-mascot-cinematic" aria-hidden="true">
+              <div class="junjun-bud"></div>
+              <div class="junjun-body">
+                <span class="junjun-eye left"></span>
+                <span class="junjun-eye right"></span>
+                <span class="junjun-mouth"></span>
+                <span class="junjun-blush left"></span>
+                <span class="junjun-blush right"></span>
+              </div>
+            </div>
+            <div id="lotteryCinematicStatus" class="lottery-cinematic-status">菌菌正在洗牌中……</div>
+            <div id="lotteryCinematicSubstatus" class="lottery-cinematic-substatus">摸到的是哪一张任务卡，马上揭晓。</div>
+          </div>
+          <div class="lottery-cinematic-cardzone">
+            <div id="lotteryCinematicFlash" class="lottery-cinematic-flash" aria-hidden="true"></div>
+            <div id="lotteryCinematicCard" class="lottery-cinematic-card">
+              <div class="lottery-cinematic-face lottery-cinematic-back">
+                <div class="lottery-cinematic-backchip">BIO CARD</div>
+                <div class="lottery-cinematic-backtitle">实验任务卡</div>
+                <div class="lottery-cinematic-backsub">Touch · Reveal · Explore</div>
+              </div>
+              <div class="lottery-cinematic-face lottery-cinematic-front">
+                <div id="lotteryCinematicTitle" class="lottery-cinematic-rarity">研究任务已解锁</div>
+                <div id="lotteryCinematicSymbol" class="lottery-cinematic-symbol">?</div>
+                <div id="lotteryCinematicCode" class="lottery-cinematic-code">???</div>
+                <div id="lotteryCinematicName" class="lottery-cinematic-name">待揭晓任务卡</div>
+                <div id="lotteryCinematicDesc" class="lottery-cinematic-desc">系统已为本组锁定后续分析的核心指标。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="lotteryCinematicFunline" class="lottery-cinematic-funline">菌菌：别紧张，这一步负责心跳加速；真正的分析严谨性，在后面的图表和矩阵里。</div>
+        <div class="lottery-cinematic-actions">
+          <button id="lotteryCinematicAgainBtn" class="btn secondary" type="button">再看一次揭晓</button>
+          <button id="lotteryCinematicOkBtn" class="btn primary" type="button">确认并进入后续分析</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>本网页为《ET创新实验》课程教学用途。统计结果仅作探索性展示，不用于临床诊断或因果判断。</p>
+    <p>学生上传的胶图、填写的矩阵和结论仅在本机浏览器中处理，不会提交到服务器；导出的 PDF/PNG 也在本机浏览器生成。</p>
+    <p class="footer-copyright">《ET创新实验》教学工具箱 &nbsp;·&nbsp; 设计、开发与维护：张宇航 &nbsp;·&nbsp; 版权所有 © 2026 张宇航。仅限课程教学使用，未经书面许可不得复制、转让、公开发布、改编或用于其他课程 / 商业用途。</p>
+  </footer>
+  </div>
+
+  <!-- 第三方库：用于一键 PDF/PNG 导出。若 CDN 加载失败，PDF 按钮会自动改用浏览器打印兜底。 -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <!-- JSZip：用于学生提交包打包导出。若 CDN 加载失败，提交包将改为逐文件下载兜底。 -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <script type="module" src="./assets/js/main.js?v=4.4.0"></script>
+</body>
+</html>

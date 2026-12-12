@@ -1,0 +1,43 @@
+# 去敏检查的白名单。每行一条：规则 id | 正则（完整匹配命中内容）| 理由
+# 新增条目必须写清理由；能写成模式就不要写具体值。
+# 这个文件只放行「确定不是个人信息」的内容，不能用来让真实数据蒙混过关。
+
+# 问卷题号 Q2–Q23
+code_upper_short | ^Q\d{1,2}$ | 问卷题号
+code_upper_long | ^Q\d{1,2}$ | 问卷题号
+
+# 组内序号 S1–S5
+code_upper_short | ^S[1-5]$ | 组内序号
+
+# 合成样本编号 A01–D05（见 scripts/generate_synthetic_week4.py）
+code_upper_short | ^[ABCD]\d{2}$ | 合成样本编号
+
+# 课程内容里的固定写法
+code_upper_short | ^16S$ | 16S rRNA 内参
+code_upper_short | ^A4$ | A4 纸张
+code_upper_short | ^[23]D$ | 2D / 3D 图形术语
+code_upper_short | ^F\d{1,2}$ | 键盘功能键（如 F12）
+code_upper_long | ^[A-Z]\d{5}$ | GenBank 登录号形态（1 个字母加 5 位数字）
+
+# 工程上的习惯写法
+code_upper_short | ^[A-Z]\d$ | Excel 单元格引用（两个字符，不会与匿名编码混淆）
+code_upper_short | ^V\d$ | 数据兼容组版本号（如 V1）
+code_upper_long | ^V\d{3}$ | v3.20 界面代码的内部前缀 V320
+
+# 代码里的数值常量
+student_id_like | ^2147483647$ | 32 位有符号整数上限（z-index）
+student_id_like | ^2166136261$ | FNV-1a 偏移基数
+student_id_like | ^16777619$ | FNV-1a 质数
+student_id_like | ^4294967296$ | 2 的 32 次方
+
+# 历史文档里的组号记法 G1–G9
+code_upper_short | ^G[1-9]$ | 组号记法
+
+# 数量描述：当时一共三个班，不是班名
+class_name_real | ^三班$ | 数量描述，不是班名
+
+# admin 数据管理工具识别的 sheet 名别名，是通用词，不是文件名
+internal_term | ^答卷数据$ | sheet 名别名
+
+# AI 协作者的 noreply 地址，用于如实标注 AI 协助
+email | ^noreply@anthropic\.com$ | AI 编程智能体的 noreply 地址

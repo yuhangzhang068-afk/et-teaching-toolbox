@@ -1,0 +1,368 @@
+<!--
+  《ET创新实验》教学工具箱 · 维护者入口
+  Copyright © 2026 张宇航. All rights reserved.
+  本页面仅供课程教师、助教和维护人员使用，不应对学生公开。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>维护者入口 · 《ET创新实验》教学工具箱</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --text: #152033;
+      --muted: #667085;
+      --border: #d8dee9;
+      --primary: #1d4ed8;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── 顶栏 ───────────────────────────────────────── */
+    .m-header {
+      background: #0f172a;
+      color: #fff;
+      padding: 28px 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .m-header-eyebrow {
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .m-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .m-header-sub {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .m-header-badge {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      border: 1px solid #2d5a8e;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 4px;
+    }
+
+    /* ── 警示横幅 ───────────────────────────────────── */
+    .m-notice {
+      background: #fefce8;
+      border-bottom: 1px solid #fde68a;
+      padding: 12px 36px;
+      font-size: 13px;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .m-notice-icon { font-size: 16px; flex-shrink: 0; }
+
+    /* ── 主体 ───────────────────────────────────────── */
+    .m-main {
+      flex: 1;
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto 48px;
+    }
+
+    .m-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── 工具卡片网格 ────────────────────────────────── */
+    .m-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .m-tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow .15s, border-color .15s;
+    }
+
+    .m-tool-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 28px rgba(29, 78, 216, 0.10);
+    }
+
+    .m-tool-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .m-tool-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .m-tool-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .m-tool-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      width: fit-content;
+    }
+
+    .m-tool-tag.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .m-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background .12s;
+      width: fit-content;
+    }
+
+    .m-tool-btn:hover { background: #1e40af; }
+
+    .m-tool-btn.secondary {
+      background: #fff;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+
+    .m-tool-btn.secondary:hover { background: #f1f5f9; }
+
+    /* ── 学生端预览卡（次要） ──────────────────────── */
+    .m-preview-card {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .m-preview-text { flex: 1; min-width: 180px; }
+    .m-preview-text h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .m-preview-text p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── 说明面板 ───────────────────────────────────── */
+    .m-info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .m-info-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .m-info-card ol {
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .m-info-card li {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    .m-info-card li strong { color: var(--text); }
+
+    /* ── 页脚 ───────────────────────────────────────── */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header class="m-header">
+  <div>
+    <p class="m-header-eyebrow">《ET创新实验》教学工具箱</p>
+    <h1>维护者入口</h1>
+    <p class="m-header-sub">本页面仅供课程教师、助教和部署维护人员使用。</p>
+  </div>
+  <span class="m-header-badge">MAINTAINER · v4.3.0</span>
+</header>
+
+<div class="m-notice">
+  <span class="m-notice-icon">⚠️</span>
+  <span>
+    本页面的工具<strong>不会直接修改线上学生端网站</strong>。
+    数据管理工具生成的数据文件须由维护者审核后，手动替换部署包中的对应文件再上线。
+    请勿将本维护站点链接发给学生。
+  </span>
+</div>
+
+<main class="m-main">
+
+  <p class="m-section-label">维护工具</p>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+    本页面为维护者总入口。进入任一工具页面后，可通过页面顶部的"← 维护者入口"或导航条随时回到本页。
+  </p>
+
+  <div class="m-tool-grid">
+
+    <!-- 教师数据管理工具 -->
+    <div class="m-tool-card">
+      <div class="m-tool-icon">📊</div>
+      <div class="m-tool-tag">数据准备</div>
+      <div class="m-tool-title">教师数据管理工具</div>
+      <p class="m-tool-desc">
+        上传班级 Excel 文件，完成字段映射与数据校验，生成
+        <code>data.generated.js</code> 课程数据文件和导入报告。
+        生成的文件须人工审核后替换部署包中的数据文件。
+      </p>
+      <a href="./admin.html" class="m-tool-btn">进入数据管理工具 →</a>
+    </div>
+
+    <!-- 教师汇总工具 -->
+    <div class="m-tool-card">
+      <div class="m-tool-icon">📋</div>
+      <div class="m-tool-tag">提交汇总</div>
+      <div class="m-tool-title">教师汇总工具</div>
+      <p class="m-tool-desc">
+        上传学生提交包（<code>.zip</code>）或
+        <code>workspace.json</code>，在浏览器本地汇总提交情况，
+        检查重复提交、缺失字段和矩阵完整性，导出 CSV 和汇总报告。
+        全程不上传服务器。
+      </p>
+      <a href="./teacher-review.html" class="m-tool-btn">进入汇总工具 →</a>
+    </div>
+
+    <!-- 系统诊断 -->
+    <div class="m-tool-card">
+      <div class="m-tool-icon">🔍</div>
+      <div class="m-tool-tag warn">部署验收</div>
+      <div class="m-tool-title">系统诊断 / 部署验收</div>
+      <p class="m-tool-desc">
+        检查网站数据版本、浏览器能力、导出依赖（html2canvas / jsPDF / JSZip）
+        和关键功能是否正常，适合部署后第一时间运行。
+      </p>
+      <a href="./diagnostics.html" class="m-tool-btn secondary">进入诊断页面 →</a>
+    </div>
+
+  </div>
+
+  <!-- 学生端预览 -->
+  <div class="m-preview-card">
+    <div class="m-preview-text">
+      <h3>学生端主页预览</h3>
+      <p>
+        在维护者工具包中可直接预览学生实际使用的网页，核查课程数据和 UI 是否正确。
+        预览页面顶部固定显示"← 返回维护者入口"，不影响正式学生部署包中的
+        <code>index.html</code>。
+      </p>
+    </div>
+    <a href="./student-preview.html" class="m-tool-btn secondary">打开学生端预览 →</a>
+  </div>
+
+  <!-- 使用说明 -->
+  <div class="m-info-card">
+    <h2>维护工作流程说明</h2>
+    <ol>
+      <li>
+        <strong>每学期开始前：</strong>用"教师数据管理工具"上传最新班级 Excel，
+        校验通过后下载生成的 <code>data.generated.js</code>，
+        替换学生部署包中的数据文件，重新发布学生站点。
+      </li>
+      <li>
+        <strong>课后收作业：</strong>收集学生提交包，用"教师汇总工具"批量上传，
+        导出 CSV 汇总表和 REVIEW_REPORT 留档。全程离线，不上传服务器。
+      </li>
+      <li>
+        <strong>部署后验收：</strong>每次发布新版本后，运行"系统诊断"检查数据读取、
+        浏览器能力和导出依赖是否正常，确认无报错后通知学生使用。
+      </li>
+      <li>
+        <strong>边界说明：</strong>本维护站点的工具均为本地工具，不会直接修改任何线上网站内容。
+        数据文件更新后需由维护者手动部署，学生端网站不会自动感知变更。
+      </li>
+    </ol>
+  </div>
+
+</main>
+
+<footer>
+  《ET创新实验》教学工具箱 · 维护者入口 &nbsp;·&nbsp; 版权所有 © 2026 张宇航。仅限课程教学使用，未经书面许可不得复制、转让或用于商业用途。
+</footer>
+
+</body>
+</html>

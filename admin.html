@@ -1,0 +1,324 @@
+<!--
+  《ET创新实验》教学工具箱 · 教师端数据管理工具
+  Copyright © 2026 张宇航. All rights reserved.
+  本页面为维护工具，不面向学生。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据管理工具 · 《ET创新实验》教学工具箱</title>
+  <link rel="stylesheet" href="./assets/css/admin.css" />
+  <link rel="stylesheet" href="./assets/css/maintainer-nav.css" />
+</head>
+<body>
+
+<!-- ── 顶栏 ─────────────────────────────────────────────────────────────────── -->
+<header class="admin-header">
+  <h1>《ET创新实验》数据管理工具</h1>
+  <span class="badge">ADMIN · v4.2.0</span>
+  <div class="spacer"></div>
+  <a href="maintainer.html" class="header-link">← 维护者入口</a>
+  <a href="student-preview.html" class="header-link">学生端预览</a>
+</header>
+
+<!-- ── 维护者工具导航条 ────────────────────────────────────────────────────────── -->
+<nav class="m-nav" aria-label="维护者工具导航">
+  <a href="./maintainer.html" class="m-nav-home">← 维护者入口</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./admin.html" class="m-nav-current">数据管理工具</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./teacher-review.html">教师汇总工具</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./diagnostics.html">系统诊断</a>
+  <span class="m-nav-sep">|</span>
+  <a href="./student-preview.html">学生端预览</a>
+</nav>
+
+<!-- ── 步骤导航 ───────────────────────────────────────────────────────────────── -->
+<nav class="step-nav" aria-label="导入步骤">
+  <div class="step-nav-item active" data-step="1">
+    <span class="step-num">1</span>上传文件
+  </div>
+  <div class="step-nav-item" data-step="2">
+    <span class="step-num">2</span>选择 Sheet
+  </div>
+  <div class="step-nav-item" data-step="3">
+    <span class="step-num">3</span>确认表头行
+  </div>
+  <div class="step-nav-item" data-step="4">
+    <span class="step-num">4</span>字段映射
+  </div>
+  <div class="step-nav-item" data-step="5">
+    <span class="step-num">5</span>数据校验
+  </div>
+  <div class="step-nav-item" data-step="6">
+    <span class="step-num">6</span>数据预览
+  </div>
+  <div class="step-nav-item" data-step="7">
+    <span class="step-num">7</span>生成导出
+  </div>
+</nav>
+
+<!-- ── 主体 ──────────────────────────────────────────────────────────────────── -->
+<main class="admin-main">
+
+  <!-- ── Step 1：上传 ────────────────────────────────────────────────────────── -->
+  <div class="step-panel active" id="step-1">
+    <div class="step-header">
+      <h1>步骤 1 · 下载标准模板 / 上传 Excel</h1>
+      <p>请先下载标准模板，按格式填写后上传；也可上传已有格式的 Excel（后续步骤人工映射字段）。</p>
+    </div>
+
+    <div class="card">
+      <h2>下载标准模板</h2>
+      <p style="margin-bottom:14px;color:var(--muted);">模板包含 7 个 Sheet，涵盖课程配置、学生名单、题目与指标配置、问卷数据和胶图矩阵。</p>
+      <button class="btn btn-secondary" id="btn-download-template">⬇ 下载标准 Excel 模板</button>
+      <p class="hint" style="margin-top:10px;">依赖 SheetJS 库（CDN 加载，需网络）；如网络不可用，请手动准备 Excel 并按标准列名填写。</p>
+    </div>
+
+    <div class="card">
+      <h2>安全与部署边界</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;">
+        本工具只在浏览器本地解析 Excel，不上传服务器，不保存到服务器，不提供一键发布或自动部署。
+        生成的 <code>data.generated.js</code>、<code>data.generated.json</code> 和报告需由维护者审核后，再按课程部署流程手动替换数据文件。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>上传 Excel 文件</h2>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">📂</div>
+        <div class="dz-text">点击选择文件，或拖拽 .xlsx / .xls 至此处</div>
+        <div class="dz-sub">所有数据仅在本地浏览器处理，不会上传至任何服务器</div>
+        <input type="file" id="file-input" accept=".xlsx,.xls" />
+      </div>
+      <div id="upload-status"></div>
+    </div>
+
+    <div class="card">
+      <h2>模板 Sheet 说明</h2>
+      <table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="padding:8px;background:#f1f5f9;text-align:left;border-bottom:2px solid var(--border);">Sheet 名称</th>
+            <th style="padding:8px;background:#f1f5f9;text-align:left;border-bottom:2px solid var(--border);">内容</th>
+            <th style="padding:8px;background:#f1f5f9;text-align:left;border-bottom:2px solid var(--border);">是否必填</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>course_config</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">课程名称、年份、数据集版本、兼容组等基本配置</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;color:var(--danger);font-weight:600;">必填</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>students</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">学生名单（班级、组号、组内序号、匿名编码）</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;color:var(--danger);font-weight:600;">必填</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>question_config</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">题目键名、题目文字、分值范围、是否反向计分</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;color:var(--danger);font-weight:600;">必填</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>questionnaire_data</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">每位学生的问卷作答数据（每列一道题）</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;color:var(--danger);font-weight:600;">必填</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>index_config</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">综合指标定义（题目组合、公式类型、量程）</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;color:var(--danger);font-weight:600;">必填</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;"><code>target_config</code></td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">PCR 菌种靶标配置（显示名称、是否参与关联分析）</td><td style="padding:8px;border-bottom:1px solid #f0f0f0;">选填</td></tr>
+          <tr><td style="padding:8px;"><code>gel_matrix</code></td><td style="padding:8px;">胶图 0/1 矩阵（每列一个菌种，每行一位学生）</td><td style="padding:8px;">选填</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-step1-next" disabled>继续：选择 Sheet →</button>
+    </div>
+  </div><!-- /step-1 -->
+
+
+  <!-- ── Step 2：选择 Sheet ────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-2">
+    <div class="step-header">
+      <h1>步骤 2 · 选择各数据类别对应的 Sheet</h1>
+      <p>工具已根据 Sheet 名称自动猜测对应关系，请核对后修改。未选择的类别将不导入。</p>
+    </div>
+    <div class="card">
+      <h2>Sheet 映射</h2>
+      <div id="sheet-mapping-form"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="history.back()">← 返回</button>
+      <button class="btn btn-primary" id="btn-step2-next">继续：确认表头行 →</button>
+    </div>
+  </div><!-- /step-2 -->
+
+
+  <!-- ── Step 3：确认表头行 ────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-3">
+    <div class="step-header">
+      <h1>步骤 3 · 确认各 Sheet 的表头行</h1>
+      <p>高亮行为当前识别到的表头。若表头不在第 1 行（如有说明行），请修改行号。</p>
+    </div>
+    <div id="header-row-form"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-step3-back">← 返回</button>
+      <button class="btn btn-primary" id="btn-step3-next">继续：确认字段映射 →</button>
+    </div>
+  </div><!-- /step-3 -->
+
+
+  <!-- ── Step 4：字段映射 ──────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-4">
+    <div class="step-header">
+      <h1>步骤 4 · 字段映射确认</h1>
+      <p>工具已自动猜测字段对应关系。橙色标注项置信度较低，请人工确认。</p>
+    </div>
+    <div id="mapping-form"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-step4-back">← 返回</button>
+      <button class="btn btn-primary" id="btn-step4-next">继续：数据校验 →</button>
+    </div>
+  </div><!-- /step-4 -->
+
+
+  <!-- ── Step 5：数据校验 ──────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-5">
+    <div class="step-header">
+      <h1>步骤 5 · 数据校验</h1>
+      <p>所有错误必须修正后才能继续；警告可根据实际情况判断是否忽略。</p>
+    </div>
+
+    <div id="validation-summary" class="summary-bar summary-warn">⏳ 正在校验…</div>
+
+    <details open>
+      <summary>❌ 错误</summary>
+      <div class="details-body" id="validation-errors"></div>
+    </details>
+    <details open>
+      <summary>⚠ 警告</summary>
+      <div class="details-body" id="validation-warnings"></div>
+    </details>
+    <details>
+      <summary>ℹ 提示信息</summary>
+      <div class="details-body" id="validation-infos"></div>
+    </details>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-step5-back">← 返回</button>
+      <button class="btn btn-primary" id="btn-step5-next" disabled>继续：数据预览 →</button>
+    </div>
+  </div><!-- /step-5 -->
+
+
+  <!-- ── Step 6：数据预览 ──────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-6">
+    <div class="step-header">
+      <h1>步骤 6 · 数据预览</h1>
+      <p>请核查以下统计数字和样本数据是否符合预期，确认无误后再导出。</p>
+    </div>
+    <div class="card">
+      <h2>导入概况</h2>
+      <div id="preview-stats"></div>
+    </div>
+    <div class="card">
+      <h2>样本数据预览（前 20 行）</h2>
+      <div id="preview-table"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-step6-back">← 返回</button>
+      <button class="btn btn-primary" id="btn-step6-next">继续：生成导出文件 →</button>
+    </div>
+  </div><!-- /step-6 -->
+
+
+  <!-- ── Step 7：生成导出 ──────────────────────────────────────────────────── -->
+  <div class="step-panel" id="step-7">
+    <div class="step-header">
+      <h1>步骤 7 · 生成并下载数据文件</h1>
+      <p>建议下载全部文件：数据文件用于替换学生端数据，报告用于存档核查。</p>
+    </div>
+
+    <div class="card">
+      <h2>一键导出全部</h2>
+      <p style="margin-bottom:14px;color:var(--muted);">同时生成 JSON、JS 数据文件、导入报告和兼容性报告。</p>
+      <button class="btn btn-success" id="btn-export-all">⬇ 下载全部文件</button>
+    </div>
+
+    <div class="card">
+      <h2>单独导出</h2>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <div>
+          <h3>data.generated.json</h3>
+          <p class="hint" style="margin-bottom:8px;">JSON 格式数据文件，可用于调试和二次处理。</p>
+          <button class="btn btn-secondary" id="btn-export-json">⬇ 下载 data.generated.json</button>
+        </div>
+
+        <hr class="divider">
+
+        <div>
+          <h3>data.generated.js</h3>
+          <p class="hint" style="margin-bottom:8px;">
+            JS 格式数据文件，兼容学生端 <code>week4-data.js</code> 结构。<br>
+            使用方式：将此文件内容替换 <code>assets/js/data/week4-data.js</code> 中的数据部分，或重命名后在 <code>index.html</code> 中引用。
+          </p>
+          <button class="btn btn-secondary" id="btn-export-js">⬇ 下载 data.generated.js</button>
+        </div>
+
+        <hr class="divider">
+
+        <div>
+          <h3>IMPORT_REPORT / COMPATIBILITY_REPORT</h3>
+          <p class="hint" style="margin-bottom:8px;">
+            导入报告记录文件名、Sheet 映射、校验结果、胶图阳性统计和指标计算摘要；兼容性报告记录与当前 Week4 数据结构的字段对照和风险提示。
+          </p>
+          <button class="btn btn-secondary" id="btn-export-report">⬇ 下载报告</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>部署注意事项</h2>
+      <ol style="padding-left:20px;color:var(--muted);font-size:13px;line-height:2;">
+        <li>下载 <code>data.generated.js</code> 后，请先在本地备份原始 <code>week4-data.js</code>。</li>
+        <li>将 <code>data.generated.js</code> 的 <code>export const WEEK4_DATA = {...}</code> 部分替换原文件对应内容；本工具不会直接修改线上网站数据。</li>
+        <li>使用 <code>python3 -m http.server 5500</code> 本地预览，打开 <code>diagnostics.html</code> 确认数据加载正常。</li>
+        <li>确认首页、Week2、Week4 功能无异常后，再部署至学校服务器。</li>
+        <li>将 <code>IMPORT_REPORT_*.md</code> 存入 <code>docs/</code> 目录，作为数据来源存档。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>授权提醒</h2>
+      <p style="font-size:13px;color:var(--muted);">
+        本工具仅供《ET创新实验》课程授权教师/助教使用。生成的数据文件版权仍归开发者所有，请勿用于非授权课程或对外转让。
+        详见 <a href="LICENSE_NOTICE.txt" target="_blank">LICENSE_NOTICE.txt</a>。
+      </p>
+    </div>
+  </div><!-- /step-7 -->
+
+</main>
+
+<footer class="admin-footer">
+  《ET创新实验》教学工具箱 · 数据管理工具 &nbsp;·&nbsp;
+  设计、开发与维护：张宇航 &nbsp;·&nbsp;
+  版权所有 © 2026 张宇航。仅限授权课程教学使用。
+</footer>
+
+<!-- ── 第三方库：SheetJS（Excel 解析与生成）────────────────────────────────── -->
+<!--
+  SheetJS (xlsx) v0.18.5 — Apache License 2.0
+  https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js
+  如学校内网无法访问 jsDelivr，可从 https://github.com/SheetJS/sheetjs 下载并放置于
+  assets/js/vendor/xlsx.full.min.js，然后将下方 src 改为相对路径。
+-->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script type="module">
+  import { initAdminApp } from "./assets/js/modules/admin/admin-app.js";
+
+  // 检查 SheetJS 是否加载
+  if (typeof window.XLSX === "undefined") {
+    document.querySelector(".admin-header")?.insertAdjacentHTML("afterend",
+      '<div style="background:#f8d7da;color:#721c24;padding:12px 32px;font-size:13px;">' +
+      '⚠ SheetJS 库加载失败（可能是网络问题）。模板下载和 Excel 解析功能不可用；' +
+      '请检查网络连接或将 xlsx.full.min.js 放置到本地后重新加载。</div>'
+    );
+  }
+
+  // 所有按钮事件由 initAdminApp 统一管理
+  initAdminApp();
+</script>
+
+</body>
+</html>

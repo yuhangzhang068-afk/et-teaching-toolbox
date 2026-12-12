@@ -1,0 +1,1819 @@
+/* Copyright © 2026 张宇航. All rights reserved. | 《ET创新实验》教学工具箱 */
+/* ============================================================================
+ *  海报预览与导出
+ *  所有海报内的颜色都通过 CSS 变量定义，3 种主题（蓝/绿/橙）只需 swap 变量
+ * ============================================================================ */
+
+.poster-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.poster-preview-toolbar label {
+  min-width: 320px;
+}
+
+.poster-conclusion-input {
+  margin-bottom: 18px;
+}
+
+.export-status {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  display: none;
+  font-weight: 600;
+}
+
+.export-status:not(:empty) {
+  display: block;
+}
+
+.export-status[data-type="info"] {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.export-status[data-type="ok"] {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.export-status[data-type="warn"] {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.export-status[data-type="error"] {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.poster-preview-panel {
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  background: #fbfcff;
+  color: var(--muted);
+}
+
+.poster-warning {
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
+  border-radius: 16px;
+  padding: 16px;
+  line-height: 1.8;
+}
+
+/* ----------- 海报主题变量 ----------- */
+
+.poster-canvas {
+  /* 默认主题：科研蓝 */
+  --poster-primary: #1d4ed8;
+  --poster-primary-deep: #1e3a8a;
+  --poster-primary-soft: #eef2ff;
+  --poster-accent: #f97316;
+  --poster-accent-soft: #fff7ed;
+  --poster-text: #0f172a;
+  --poster-text-soft: #475569;
+  --poster-text-muted: #64748b;
+  --poster-line: #dfe5ef;
+  --poster-section-bg: #fbfcff;
+  --poster-meta-bg: #eef2ff;
+  --poster-meta-text: #1e3a8a;
+  --poster-bg-gradient-from: #eaf0ff;
+  --poster-bg-gradient-to: #ffffff;
+
+  width: 100%;
+  background: white;
+  color: var(--poster-text);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+}
+
+.poster-canvas.theme-green {
+  --poster-primary: #047857;
+  --poster-primary-deep: #064e3b;
+  --poster-primary-soft: #ecfdf5;
+  --poster-accent: #d97706;
+  --poster-accent-soft: #fffbeb;
+  --poster-meta-bg: #ecfdf5;
+  --poster-meta-text: #065f46;
+  --poster-bg-gradient-from: #d1fae5;
+  --poster-bg-gradient-to: #ffffff;
+}
+
+.poster-canvas.theme-orange {
+  --poster-primary: #c2410c;
+  --poster-primary-deep: #7c2d12;
+  --poster-primary-soft: #fff7ed;
+  --poster-accent: #1d4ed8;
+  --poster-accent-soft: #eef2ff;
+  --poster-meta-bg: #fff7ed;
+  --poster-meta-text: #9a3412;
+  --poster-bg-gradient-from: #fed7aa;
+  --poster-bg-gradient-to: #ffffff;
+}
+
+/* ----------- 海报头部 ----------- */
+
+.poster-header {
+  border-bottom: 3px solid var(--poster-primary);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, var(--poster-bg-gradient-from), var(--poster-bg-gradient-to));
+  margin: -24px -24px 18px;
+  padding: 24px 24px 16px;
+  border-radius: 20px 20px 0 0;
+}
+
+.poster-kicker {
+  margin: 0 0 6px;
+  color: var(--poster-primary);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.poster-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.25;
+  color: var(--poster-text);
+}
+
+.poster-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poster-meta span {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: var(--poster-meta-bg);
+  color: var(--poster-meta-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ----------- 海报结构（4 种） ----------- */
+
+.poster-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.poster-grid.balanced {
+  grid-template-columns: 1fr 1fr;
+}
+
+.poster-grid.gelFirst {
+  grid-template-columns: 1.25fr 0.75fr;
+}
+
+.poster-grid.dataFirst {
+  grid-template-columns: 0.75fr 1.25fr;
+}
+
+.poster-grid.stacked {
+  grid-template-columns: 1fr;
+}
+
+.poster-section {
+  border: 1px solid var(--poster-line);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--poster-section-bg);
+}
+
+.poster-section.full {
+  grid-column: 1 / -1;
+}
+
+.poster-section h3 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  color: var(--poster-text);
+  border-left: 4px solid var(--poster-primary);
+  padding-left: 10px;
+}
+
+.poster-gel-image {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  display: block;
+  border: 1px solid var(--poster-line);
+  border-radius: 10px;
+  background: white;
+}
+
+.poster-placeholder {
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--poster-text-muted);
+  background: #f8fafc;
+}
+
+.poster-text {
+  margin: 10px 0 0;
+  line-height: 1.8;
+  color: var(--poster-text-soft);
+  white-space: pre-wrap;
+}
+
+.poster-matrix-table,
+.poster-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.poster-matrix-table th,
+.poster-matrix-table td,
+.poster-summary-table th,
+.poster-summary-table td {
+  border: 1px solid var(--poster-line);
+  padding: 7px;
+  text-align: center;
+}
+
+.poster-matrix-table th,
+.poster-summary-table th {
+  background: var(--poster-meta-bg);
+  color: var(--poster-meta-text);
+  font-weight: 900;
+}
+
+.poster-matrix-table td:first-child,
+.poster-summary-table td:first-child {
+  font-weight: 900;
+}
+
+.poster-matrix-table tr.current-row {
+  background: var(--poster-accent-soft);
+}
+
+.poster-matrix-table tr.current-row td:first-child {
+  background: var(--poster-accent-soft);
+  color: var(--poster-accent);
+}
+
+.poster-small-note {
+  margin-top: 10px;
+  color: var(--poster-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ----------- 海报指标条 ----------- */
+
+.poster-index-visual {
+  display: grid;
+  gap: 14px;
+}
+
+.poster-index-main {
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--poster-primary-soft);
+  color: var(--poster-meta-text);
+}
+
+.poster-index-main strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 4px;
+  color: var(--poster-text);
+}
+
+.poster-index-scale {
+  display: grid;
+  gap: 5px;
+  padding-top: 22px;
+}
+
+.poster-index-track {
+  position: relative;
+  height: 24px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: visible;
+  border: 1px solid #cbd5e1;
+}
+
+.poster-index-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--poster-primary-soft), var(--poster-primary));
+}
+
+.poster-index-marker {
+  position: absolute;
+  top: -20px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.poster-index-marker.student {
+  color: var(--poster-accent);
+}
+
+.poster-index-marker.median {
+  color: #334155;
+}
+
+.poster-index-marker.student::after,
+.poster-index-marker.median::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  width: 2px;
+  height: 27px;
+  background: currentColor;
+}
+
+.poster-index-numbers {
+  display: flex;
+  justify-content: space-between;
+  color: var(--poster-text-muted);
+  font-size: 11px;
+}
+
+.poster-index-group-label {
+  font-size: 13px;
+  color: var(--poster-text-soft);
+}
+
+.poster-index-group-label strong {
+  color: var(--poster-accent);
+}
+
+/* ----------- 海报单题视觉摘要 ----------- */
+
+.poster-question-visual-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.poster-question-visual-grid.mode-bar {
+  grid-template-columns: 1fr;
+}
+
+.poster-question-visual-grid.mode-pie {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.poster-question-visual-grid.mode-both {
+  grid-template-columns: 1fr;
+}
+
+.poster-question-visual-card {
+  border: 1px solid var(--poster-line);
+  border-radius: 10px;
+  padding: 8px;
+  background: white;
+}
+
+.poster-question-visual-title {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 6px;
+  color: var(--poster-text);
+}
+
+.poster-mini-dist {
+  display: grid;
+  gap: 3px;
+}
+
+.poster-mini-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  gap: 5px;
+  align-items: center;
+  font-size: 10px;
+}
+
+.poster-mini-label,
+.poster-mini-count {
+  color: var(--poster-text-muted);
+  font-weight: 800;
+}
+
+.poster-mini-track {
+  position: relative;
+  height: 13px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.poster-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--poster-primary);
+  opacity: 0.55;
+}
+
+.poster-mini-fill.mine {
+  background: var(--poster-accent);
+  opacity: 1;
+}
+
+.poster-mini-mine {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  font-size: 9px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.poster-mini-pie {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.poster-mini-pie svg {
+  display: block;
+}
+
+.poster-mini-both {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ----------- 海报关联分析视觉 ----------- */
+
+.poster-association-visual {
+  display: grid;
+  gap: 7px;
+}
+
+.poster-association-row {
+  display: grid;
+  grid-template-columns: 115px minmax(0, 1fr) 100px;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--poster-line);
+  border-radius: 10px;
+  background: white;
+  padding: 7px;
+}
+
+.poster-association-label {
+  display: grid;
+  gap: 2px;
+}
+
+.poster-association-label strong {
+  font-size: 12px;
+  color: var(--poster-text);
+}
+
+.poster-association-label span {
+  font-size: 10px;
+  color: var(--poster-text-muted);
+}
+
+.poster-association-bar {
+  display: flex;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.poster-association-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  font-size: 10px;
+  color: white;
+  font-weight: 900;
+}
+
+.poster-association-segment.high {
+  background: var(--poster-primary);
+}
+
+.poster-association-segment.low {
+  background: var(--poster-accent);
+}
+
+.poster-association-small {
+  font-size: 10px;
+  color: var(--poster-text-muted);
+  text-align: right;
+}
+
+.poster-association-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--poster-text-muted);
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.poster-association-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.poster-association-legend .legend-dot.high {
+  background: var(--poster-primary);
+}
+
+.poster-association-legend .legend-dot.low {
+  background: var(--poster-accent);
+}
+
+/* ----------- 海报结论 ----------- */
+
+.poster-conclusion-box {
+  border-left: 4px solid var(--poster-primary);
+  background: var(--poster-primary-soft);
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.8;
+  color: var(--poster-text-soft);
+}
+
+.poster-footer-note {
+  margin-top: 16px;
+  color: var(--poster-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+@media (max-width: 1000px) {
+  .poster-grid.balanced,
+  .poster-grid.gelFirst,
+  .poster-grid.dataFirst {
+    grid-template-columns: 1fr;
+  }
+  .poster-mini-both {
+    grid-template-columns: 1fr;
+  }
+  .poster-question-visual-grid.mode-pie {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================================================
+ *  v3.2 最终打磨版：锁定、分组、结论排版与颜色稳定
+ *  原则：
+ *  1. 不保留旧版 A4 硬裁切代码，避免 CSS 多版本互相覆盖；
+ *  2. 网页海报完整展示，PDF 导出时完整截图后等比缩放；
+ *  3. 单题分布固定使用本组抽中指标；第三部分才使用锁定后的分析变量；
+ *  4. 结果与讨论独立成整行，避免文字挤压其他板块；
+ *  5. 第三部分堆叠图使用固定蓝/橙配色，不随主题漂移。
+ * ============================================================================ */
+
+.draft-banner[hidden],
+.draft-banner.is-hidden {
+  display: none !important;
+}
+
+.analysis-toolbar {
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr);
+  gap: 12px;
+}
+
+.analysis-lock-box {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.analysis-lock-box[hidden] {
+  display: none !important;
+}
+
+.lock-status {
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.workspace-import-label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workspace-import-label input {
+  display: none;
+}
+
+.option-label {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.group-matrix-table .control-row td:first-child {
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 900;
+}
+
+.group-matrix-table em,
+.contingency-table em,
+.stack-label em,
+.poster-canvas em {
+  font-style: italic;
+}
+
+/* ---------- 海报基础 ---------- */
+
+.poster-preview-panel {
+  margin-top: 18px;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.poster-canvas {
+  --poster-primary: #1d4ed8;
+  --poster-primary-deep: #1e3a8a;
+  --poster-primary-soft: #eef2ff;
+  --poster-accent: #f97316;
+  --poster-accent-soft: #fff7ed;
+  --poster-text: #0f172a;
+  --poster-text-soft: #475569;
+  --poster-text-muted: #64748b;
+  --poster-line: #dfe5ef;
+  --poster-section-bg: #fbfcff;
+  --poster-meta-bg: #eef2ff;
+  --poster-meta-text: #1e3a8a;
+  --poster-bg-gradient-from: #eaf0ff;
+  --poster-bg-gradient-to: #ffffff;
+
+  width: min(1180px, 100%);
+  max-width: 100%;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: auto;
+  margin: 0 auto;
+  padding: 16px;
+  overflow: visible;
+  background: white;
+  color: var(--poster-text);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+}
+
+.poster-canvas.is-exporting {
+  overflow: visible;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.poster-canvas.theme-green {
+  --poster-primary: #047857;
+  --poster-primary-deep: #064e3b;
+  --poster-primary-soft: #ecfdf5;
+  --poster-accent: #0f766e;
+  --poster-accent-soft: #f0fdfa;
+  --poster-meta-bg: #ecfdf5;
+  --poster-meta-text: #065f46;
+  --poster-bg-gradient-from: #dcfce7;
+  --poster-bg-gradient-to: #ffffff;
+}
+
+.poster-canvas.theme-orange {
+  --poster-primary: #c2410c;
+  --poster-primary-deep: #7c2d12;
+  --poster-primary-soft: #fff7ed;
+  --poster-accent: #2563eb;
+  --poster-accent-soft: #eff6ff;
+  --poster-meta-bg: #fff7ed;
+  --poster-meta-text: #9a3412;
+  --poster-bg-gradient-from: #ffedd5;
+  --poster-bg-gradient-to: #ffffff;
+}
+
+.poster-header {
+  margin: -16px -16px 10px;
+  padding: 14px 16px 12px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(135deg, var(--poster-bg-gradient-from), var(--poster-bg-gradient-to));
+  border-bottom: 4px solid var(--poster-primary);
+}
+
+.poster-kicker {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--poster-primary-deep);
+  letter-spacing: 0.04em;
+}
+
+.poster-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.16;
+  color: var(--poster-text);
+}
+
+.poster-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.poster-meta span {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--poster-meta-bg);
+  color: var(--poster-meta-text);
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+/* ---------- 四板块布局 ---------- */
+
+.poster-grid {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+  grid-auto-rows: auto;
+}
+
+.poster-grid.balanced {
+  grid-template-columns: 1.12fr 1.05fr 1.25fr;
+  grid-template-areas:
+    "gel variable association"
+    "gel variable association"
+    "conclusion conclusion conclusion";
+}
+
+.poster-grid.gelFirst {
+  grid-template-columns: 1.38fr 0.95fr 1.08fr;
+  grid-template-areas:
+    "gel variable association"
+    "gel variable association"
+    "conclusion conclusion conclusion";
+}
+
+.poster-grid.dataFirst {
+  grid-template-columns: 0.98fr 1.05fr 1.38fr;
+  grid-template-areas:
+    "gel variable association"
+    "gel variable association"
+    "conclusion conclusion conclusion";
+}
+
+.poster-grid.stacked {
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "gel variable"
+    "association association"
+    "conclusion conclusion";
+}
+
+.poster-gel-matrix-section { grid-area: gel; }
+.poster-variable-section { grid-area: variable; }
+.poster-association-section { grid-area: association; }
+.poster-conclusion-section { grid-area: conclusion; }
+
+.poster-section {
+  border: 1px solid var(--poster-line);
+  border-radius: 13px;
+  padding: 8px;
+  background: var(--poster-section-bg);
+  overflow: visible;
+}
+
+.poster-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--poster-text);
+  border-left: 4px solid var(--poster-primary);
+  padding-left: 8px;
+}
+
+/* ---------- 第一板块：胶图 + 矩阵 ---------- */
+
+.poster-gel-matrix-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  align-items: start;
+}
+
+.poster-gel-image {
+  width: 100%;
+  max-height: 214px;
+  object-fit: contain;
+  display: block;
+  border: 1px solid var(--poster-line);
+  border-radius: 10px;
+  background: white;
+}
+
+.poster-placeholder {
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  color: var(--poster-text-muted);
+  background: #f8fafc;
+  line-height: 1.6;
+}
+
+.poster-text,
+.poster-small-note,
+.poster-index-desc,
+.poster-question-mode-note,
+.poster-analysis-note {
+  margin: 6px 0 0;
+  color: var(--poster-text-soft);
+  font-size: 9.5px;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.poster-matrix-fit {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.poster-matrix-table.compact {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 8.8px;
+  line-height: 1.12;
+  background: white;
+}
+
+.poster-matrix-table.compact th,
+.poster-matrix-table.compact td {
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  padding: 2px;
+  text-align: center;
+  word-break: keep-all;
+  white-space: normal;
+}
+
+.poster-matrix-table.compact th {
+  background: rgba(241,245,249,0.95);
+  font-weight: 900;
+}
+
+.poster-matrix-table.compact th:first-child,
+.poster-matrix-table.compact td:first-child {
+  width: 42px;
+}
+
+.poster-control-row td:first-child {
+  font-weight: 900;
+  background: rgba(241,245,249,0.95);
+}
+
+.poster-current-sample-row td {
+  background: rgba(251, 191, 36, 0.24) !important;
+  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.35);
+}
+
+/* ---------- 第二板块：抽中指标 + 单题分布 ---------- */
+
+.poster-index-summary {
+  display: grid;
+  gap: 6px;
+}
+
+.poster-index-main {
+  border: 1px solid var(--poster-line);
+  border-radius: 9px;
+  padding: 7px;
+  background: rgba(255,255,255,0.78);
+}
+
+.poster-index-main span {
+  display: block;
+  font-size: 8.8px;
+  color: var(--poster-text-muted);
+  font-weight: 800;
+}
+
+.poster-index-main strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--poster-primary);
+}
+
+.poster-index-main small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8.7px;
+  color: var(--poster-text-muted);
+}
+
+.poster-question-visual-grid {
+  display: grid;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.poster-question-visual-card {
+  border: 1px solid var(--poster-line);
+  border-radius: 9px;
+  padding: 5px;
+  background: white;
+  overflow: visible;
+}
+
+.poster-question-visual-title {
+  margin-bottom: 3px;
+  font-size: 10px;
+  line-height: 1.22;
+  font-weight: 900;
+  color: var(--poster-text);
+}
+
+.poster-mini-bar {
+  display: grid;
+  gap: 2px;
+}
+
+.poster-mini-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 16px;
+  gap: 4px;
+  align-items: center;
+  font-size: 8px;
+  color: var(--poster-text-muted);
+}
+
+.poster-mini-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.poster-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #93c5fd;
+}
+
+.poster-mini-fill.is-mine {
+  background: #ea580c;
+}
+
+.poster-mini-dual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px;
+  gap: 4px;
+  align-items: center;
+}
+
+.poster-mini-pie svg {
+  width: 68px !important;
+  height: 68px !important;
+}
+
+/* ---------- 第三板块：关联分析 ---------- */
+
+.poster-association-combo {
+  display: grid;
+  gap: 6px;
+}
+
+.poster-association-visual {
+  display: grid;
+  gap: 4px;
+}
+
+.poster-association-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 70px;
+  gap: 5px;
+  align-items: center;
+  border: 1px solid var(--poster-line);
+  border-radius: 8px;
+  background: white;
+  padding: 4px;
+}
+
+.poster-association-label {
+  display: grid;
+  gap: 1px;
+}
+
+.poster-association-label strong {
+  font-size: 9.4px;
+  color: var(--poster-text);
+  line-height: 1.15;
+}
+
+.poster-association-label span {
+  font-size: 8px;
+  color: var(--poster-text-muted);
+}
+
+.poster-association-bar {
+  display: flex;
+  height: 11px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.poster-association-seg {
+  height: 100%;
+  min-width: 0;
+}
+
+.poster-association-seg.high {
+  background: var(--poster-primary);
+}
+
+.poster-association-seg.low {
+  background: var(--poster-accent);
+}
+
+.poster-association-small {
+  font-size: 8px;
+  color: var(--poster-text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.poster-association-legend,
+.poster-association-warning {
+  color: var(--poster-text-muted);
+  font-size: 8.4px;
+  line-height: 1.3;
+}
+
+.poster-association-warning {
+  color: #92400e;
+  background: #fffbeb;
+  border-radius: 7px;
+  padding: 4px 5px;
+}
+
+.poster-contingency-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.poster-contingency-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.4px;
+  line-height: 1.12;
+  background: white;
+}
+
+.poster-contingency-mini-table th,
+.poster-contingency-mini-table td {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  padding: 1.8px 2px;
+  text-align: center;
+}
+
+.poster-contingency-mini-table th {
+  background: rgba(241, 245, 249, 0.95);
+  font-weight: 900;
+}
+
+/* ---------- 第四板块：结果讨论 ---------- */
+
+.poster-conclusion-section {
+  min-height: 0;
+}
+
+.poster-conclusion-box {
+  border-left: 4px solid var(--poster-primary);
+  background: var(--poster-primary-soft);
+  border-radius: 10px;
+  padding: 9px 10px;
+  color: var(--poster-text-soft);
+  font-size: 10.4px;
+  line-height: 1.48;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-height: none;
+  overflow: visible;
+}
+
+.poster-footer-note {
+  margin-top: 8px;
+  color: var(--poster-text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .poster-canvas {
+    min-width: 980px;
+  }
+}
+
+@media print {
+  .poster-canvas,
+  .poster-section,
+  .poster-text,
+  .poster-conclusion-box {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+  }
+}
+
+
+/* v3.2：第一部分改为上下排列，避免胶图和矩阵左右互相挤压 */
+.poster-gel-matrix-layout {
+  grid-template-columns: 1fr !important;
+}
+
+/* v3.2：第三部分堆叠图固定蓝/橙配色，不随海报主题色改变 */
+.poster-association-high,
+.poster-association-seg.high {
+  background: #2563eb !important;
+}
+
+.poster-association-low,
+.poster-association-seg.low {
+  background: #f97316 !important;
+}
+
+.poster-association-rule {
+  color: var(--poster-text-muted);
+  font-size: 8.3px;
+  line-height: 1.28;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 7px;
+  padding: 4px 5px;
+}
+
+/* v3.2：结果与讨论取消强制双栏，保证短文本和长文本都能自然阅读 */
+.poster-conclusion-box {
+  padding: 12px 16px !important;
+  font-size: 10.4px !important;
+  line-height: 1.6 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  max-height: none !important;
+  overflow: visible !important;
+  column-count: auto !important;
+  column-gap: normal !important;
+}
+
+
+/* ============================================================================
+ *  v3.3 第一板块空间填充优化
+ *  目的：胶图结果判读区内部采用上下结构，但让胶图/矩阵区域主动填满可用高度，
+ *        避免第一板块下方出现大面积空白。
+ * ============================================================================ */
+
+.poster-gel-matrix-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.poster-gel-matrix-section > h3 {
+  flex: 0 0 auto;
+}
+
+.poster-gel-matrix-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: minmax(240px, 1.5fr) minmax(145px, 0.8fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.poster-gel-matrix-layout > div {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 胶图和矩阵占据各自块内的主要空间；文字说明只占必要高度 */
+.poster-gel-image,
+.poster-gel-placeholder,
+.poster-matrix-placeholder {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.poster-gel-image {
+  height: 100%;
+  max-height: none !important;
+  object-fit: contain;
+}
+
+.poster-gel-placeholder,
+.poster-matrix-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+/* 已确认矩阵时，让表格也填满矩阵块，而不是只占一小截高度 */
+.poster-matrix-fit {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.poster-matrix-table.compact {
+  height: 100%;
+}
+
+.poster-matrix-table.compact th,
+.poster-matrix-table.compact td {
+  vertical-align: middle;
+}
+
+/* 胶图说明和矩阵注释不参与拉伸，避免把主要空间挤掉 */
+.poster-gel-matrix-layout .poster-text,
+.poster-gel-matrix-layout .poster-small-note {
+  flex: 0 0 auto;
+}
+
+/* 胶图大版给胶图略多空间；数据大版保持更紧凑 */
+.poster-grid.gelFirst .poster-gel-matrix-layout {
+  grid-template-rows: minmax(265px, 1.65fr) minmax(140px, 0.75fr);
+}
+
+.poster-grid.dataFirst .poster-gel-matrix-layout {
+  grid-template-rows: minmax(225px, 1.4fr) minmax(135px, 0.8fr);
+}
+
+.poster-grid.stacked .poster-gel-matrix-layout {
+  grid-template-rows: minmax(248px, 1.5fr) minmax(145px, 0.8fr);
+}
+
+
+/* ============================================================================
+ *  v3.4 第二/三板块空间填充优化
+ *  目的：当本组抽中指标题目较少、或第三板块图表显得偏矮时，
+ *        让图表区域自然拉伸使用剩余空间，同时避免挤压、截断和排版混乱。
+ * ============================================================================ */
+
+.poster-variable-section,
+.poster-association-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.poster-variable-section > h3,
+.poster-association-section > h3,
+.poster-index-summary,
+.poster-question-mode-note,
+.poster-analysis-note {
+  flex: 0 0 auto;
+}
+
+.poster-question-visual-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  align-content: stretch;
+}
+
+.poster-question-visual-grid.count-1 {
+  grid-template-rows: minmax(190px, 1fr);
+}
+
+.poster-question-visual-grid.count-2 {
+  grid-template-rows: repeat(2, minmax(120px, 1fr));
+}
+
+.poster-question-visual-grid.count-3 {
+  grid-template-rows: repeat(3, minmax(86px, 1fr));
+}
+
+.poster-question-visual-grid.count-4,
+.poster-question-visual-grid.count-5 {
+  grid-template-rows: repeat(auto-fit, minmax(68px, 1fr));
+}
+
+.poster-question-visual-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-question-visual-card .poster-mini-bar,
+.poster-question-visual-card .poster-mini-dual,
+.poster-question-visual-card .poster-mini-pie {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.poster-question-visual-grid.count-1 .poster-mini-row {
+  grid-template-columns: 76px minmax(0, 1fr) 18px;
+  font-size: 8.6px;
+}
+
+.poster-question-visual-grid.count-1 .poster-mini-track {
+  height: 11px;
+}
+
+.poster-question-visual-grid.count-2 .poster-mini-track {
+  height: 10px;
+}
+
+.poster-question-visual-grid.count-1 .poster-mini-pie svg {
+  width: 92px !important;
+  height: 92px !important;
+}
+
+.poster-question-visual-grid.count-2 .poster-mini-pie svg {
+  width: 80px !important;
+  height: 80px !important;
+}
+
+.poster-association-combo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+}
+
+.poster-association-combo > .poster-association-combo {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-association-visual {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(25px, 1fr));
+  gap: 4px;
+}
+
+.poster-association-row {
+  min-height: 0;
+  align-content: center;
+}
+
+.poster-association-bar {
+  height: clamp(12px, 45%, 18px);
+}
+
+.poster-contingency-mini-grid {
+  flex: 0 0 auto;
+}
+
+.poster-grid.stacked .poster-question-visual-grid.count-1 {
+  grid-template-rows: minmax(160px, 1fr);
+}
+
+.poster-grid.gelFirst .poster-association-visual,
+.poster-grid.dataFirst .poster-association-visual {
+  grid-template-rows: repeat(6, minmax(27px, 1fr));
+}
+
+
+/* ============================================================================
+ *  v3.5 单题变量分组与纯饼图空间优化
+ *  目的：
+ *  1. 单题变量改为中位数同分整体入组法；
+ *  2. 当海报第二部分只展示饼图时，饼图随可用空间放大，减少空白；
+ *  3. 保持多题目、多排版风格下不挤压、不截断。
+ * ============================================================================ */
+
+.poster-question-visual-grid.mode-pie {
+  align-content: stretch;
+}
+
+.poster-question-visual-grid.mode-pie .poster-question-visual-card {
+  align-items: center;
+  justify-content: center;
+}
+
+.poster-question-visual-grid.mode-pie .poster-question-visual-title {
+  align-self: stretch;
+  text-align: left;
+}
+
+.poster-question-visual-grid.mode-pie .poster-mini-pie {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie svg {
+  width: min(190px, 82%) !important;
+  height: auto !important;
+  max-height: 220px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-2 .poster-mini-pie svg {
+  width: min(132px, 74%) !important;
+  height: auto !important;
+  max-height: 150px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie svg {
+  width: min(102px, 66%) !important;
+  height: auto !important;
+  max-height: 112px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie svg,
+.poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie svg {
+  width: min(80px, 58%) !important;
+  height: auto !important;
+  max-height: 86px !important;
+}
+
+.poster-grid.stacked .poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie svg {
+  width: min(170px, 70%) !important;
+  max-height: 190px !important;
+}
+
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie svg,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie svg {
+  width: min(175px, 78%) !important;
+  max-height: 205px !important;
+}
+
+
+/* ============================================================================
+ *  v3.6 纯饼图模式：饼图 + A-E 人数图例
+ *  目的：饼图本身是圆形，难以像条形图一样铺满矩形卡片；
+ *        因此在“只显示饼图”时增加紧凑图例，提升信息密度并减少空白。
+ * ============================================================================ */
+
+.poster-mini-pie-with-legend {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(86px, 0.96fr) minmax(88px, 1.04fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.poster-question-visual-grid.mode-pie .poster-mini-pie-with-legend .poster-mini-pie {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poster-question-visual-grid.mode-pie .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(128px, 100%) !important;
+  height: auto !important;
+  max-height: 150px !important;
+}
+
+.poster-pie-legend {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.poster-pie-legend-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 22px 26px;
+  gap: 3px;
+  align-items: center;
+  min-width: 0;
+  border-radius: 5px;
+  padding: 2px 3px;
+  background: rgba(248, 250, 252, 0.82);
+  color: var(--poster-text-muted);
+  font-size: 7.8px;
+  line-height: 1.12;
+}
+
+.poster-pie-legend-item.is-mine {
+  background: rgba(249, 115, 22, 0.13);
+  color: #9a3412;
+  font-weight: 900;
+}
+
+.poster-pie-legend-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.9);
+}
+
+.poster-pie-legend-label,
+.poster-pie-legend-count,
+.poster-pie-legend-percent {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.poster-pie-legend-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poster-pie-legend-count,
+.poster-pie-legend-percent {
+  text-align: right;
+}
+
+/* 只有 1 个题目时进一步放大，优先填满卡片 */
+.poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie-with-legend {
+  grid-template-columns: minmax(120px, 1.12fr) minmax(112px, 0.88fr);
+  gap: 8px;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(176px, 100%) !important;
+  max-height: 210px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 .poster-pie-legend-item {
+  font-size: 8.4px;
+  padding: 3px 4px;
+}
+
+/* 题目较多时保持紧凑，防止挤压 */
+.poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie-with-legend,
+.poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend,
+.poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend {
+  grid-template-columns: minmax(66px, 0.82fr) minmax(82px, 1.18fr);
+  gap: 4px;
+}
+
+.poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie-with-legend .poster-mini-pie svg,
+.poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend .poster-mini-pie svg,
+.poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(88px, 100%) !important;
+  max-height: 96px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-4 .poster-pie-legend-item,
+.poster-question-visual-grid.mode-pie.count-5 .poster-pie-legend-item {
+  font-size: 7px;
+  padding: 1px 2px;
+  grid-template-columns: 7px minmax(0, 1fr) 19px 23px;
+}
+
+/* 窄列排版里，避免饼图和图例横向互相挤压 */
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie-with-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie-with-legend,
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend,
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-3 .poster-pie-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-3 .poster-pie-legend,
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-4 .poster-pie-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-4 .poster-pie-legend,
+.poster-grid.gelFirst .poster-question-visual-grid.mode-pie.count-5 .poster-pie-legend,
+.poster-grid.dataFirst .poster-question-visual-grid.mode-pie.count-5 .poster-pie-legend {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 3px;
+}
+
+
+/* ============================================================================
+ *  v3.7 纯饼图单列排版 + 卡方小表精修
+ *  目的：
+ *  1. 海报第二部分若只显示饼图，则改为“一行一个题目卡片”，
+ *     配合饼图+图例，尽量吃满纵向空间，减少底部留白。
+ *  2. 海报第三部分 2×2 小表提升数值可读性：
+ *     当空间允许时适度放大、加粗，同时优化胶图大/数据大模式下的表格比例。
+ * ============================================================================ */
+
+/* ---------- 第二部分：纯饼图模式改为单列 ---------- */
+
+.poster-question-visual-grid.mode-pie {
+  grid-template-columns: 1fr !important;
+  align-content: stretch;
+}
+
+.poster-question-visual-grid.mode-pie .poster-question-visual-card {
+  min-height: 0;
+  justify-content: center;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 {
+  grid-template-rows: minmax(220px, 1fr);
+}
+
+.poster-question-visual-grid.mode-pie.count-2 {
+  grid-template-rows: repeat(2, minmax(132px, 1fr));
+}
+
+.poster-question-visual-grid.mode-pie.count-3 {
+  grid-template-rows: repeat(3, minmax(96px, 1fr));
+}
+
+.poster-question-visual-grid.mode-pie.count-4,
+.poster-question-visual-grid.mode-pie.count-5 {
+  grid-template-rows: repeat(auto-fit, minmax(74px, 1fr));
+}
+
+.poster-question-visual-grid.mode-pie .poster-mini-pie-with-legend {
+  width: 100%;
+  height: 100%;
+  grid-template-columns: minmax(112px, 1.1fr) minmax(128px, 0.9fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie-with-legend {
+  grid-template-columns: minmax(132px, 1.18fr) minmax(132px, 0.82fr);
+  gap: 10px;
+}
+
+.poster-question-visual-grid.mode-pie.count-1 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(188px, 100%) !important;
+  max-height: 216px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-2 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(144px, 100%) !important;
+  max-height: 150px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-3 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(112px, 100%) !important;
+  max-height: 112px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend .poster-mini-pie svg,
+.poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend .poster-mini-pie svg {
+  width: min(92px, 100%) !important;
+  max-height: 94px !important;
+}
+
+.poster-question-visual-grid.mode-pie.count-4 .poster-mini-pie-with-legend,
+.poster-question-visual-grid.mode-pie.count-5 .poster-mini-pie-with-legend {
+  grid-template-columns: minmax(76px, 0.96fr) minmax(126px, 1.04fr);
+  gap: 6px;
+}
+
+.poster-question-visual-grid.mode-pie .poster-pie-legend {
+  align-self: center;
+}
+
+/* ---------- 第三部分：卡方 2×2 小表美化 ---------- */
+
+.poster-contingency-mini-grid {
+  gap: 5px;
+}
+
+.poster-contingency-mini-table {
+  table-layout: fixed;
+  font-size: 7.7px;
+  line-height: 1.15;
+  background: white;
+}
+
+.poster-contingency-mini-table th,
+.poster-contingency-mini-table td {
+  padding: 2.2px 2.8px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.poster-contingency-mini-table thead tr:first-child th {
+  font-size: 7.8px;
+  font-weight: 900;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.poster-contingency-mini-table thead tr:nth-child(2) th {
+  font-size: 7.3px;
+  font-weight: 800;
+}
+
+.poster-contingency-mini-table tbody td {
+  font-size: 8.2px;
+  font-weight: 800;
+  color: var(--poster-text);
+}
+
+.poster-contingency-mini-table tbody td:first-child {
+  font-size: 7.7px;
+  font-weight: 700;
+  background: rgba(248, 250, 252, 0.92);
+}
+
+/* 第一列为分组名，其余三列均分，减少“忽宽忽窄” */
+.poster-contingency-mini-table tr > *:first-child {
+  width: 22%;
+}
+.poster-contingency-mini-table tr > *:nth-child(2),
+.poster-contingency-mini-table tr > *:nth-child(3),
+.poster-contingency-mini-table tr > *:nth-child(4) {
+  width: 26%;
+}
+
+/* 胶图大 / 数据大：改为 3 列 × 2 行，更接近平衡比例 */
+.poster-grid.gelFirst .poster-contingency-mini-grid,
+.poster-grid.dataFirst .poster-contingency-mini-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.poster-grid.gelFirst .poster-contingency-mini-table,
+.poster-grid.dataFirst .poster-contingency-mini-table {
+  font-size: 7.5px;
+}
+
+.poster-grid.gelFirst .poster-contingency-mini-table tbody td,
+.poster-grid.dataFirst .poster-contingency-mini-table tbody td {
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.poster-grid.gelFirst .poster-contingency-mini-table thead tr:first-child th,
+.poster-grid.dataFirst .poster-contingency-mini-table thead tr:first-child th {
+  font-size: 7.6px;
+}
+
+/* stacked 模式里保持略紧凑，防止过挤 */
+.poster-grid.stacked .poster-contingency-mini-table {
+  font-size: 7.4px;
+}
+.poster-grid.stacked .poster-contingency-mini-table tbody td {
+  font-size: 7.9px;
+}
+
+
