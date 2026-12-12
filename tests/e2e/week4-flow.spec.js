@@ -12,6 +12,7 @@ import {
   allSamples,
   collectProblems,
   displayedPValue,
+  downloadBytes,
   drawLottery,
   generatePoster,
   openWeek4,
@@ -216,15 +217,9 @@ test("导出工作区数据：下载的 JSON 记录当前进度", async ({ page 
   await openWeek4(page);
   const indexKey = await generatePoster(page);
 
-  const downloadPromise = page.waitForEvent("download");
-  await page.locator("#exportWorkspaceBtn").click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^ET_Week4_Workspace_G1_\d{8}_\d{4}\.json$/);
-
-  const stream = await download.createReadStream();
-  const chunks = [];
-  for await (const chunk of stream) chunks.push(chunk);
-  const workspace = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  const { name, bytes } = await downloadBytes(page, () => page.locator("#exportWorkspaceBtn").click());
+  expect(name).toMatch(/^ET_Week4_Workspace_G1_\d{8}_\d{4}\.json$/);
+  const workspace = JSON.parse(bytes.toString("utf8"));
   expect(workspace.schemaVersion).toBe("4.4.0");
   expect(workspace.classId).toBe("示例班C");
   expect(workspace.groupId).toBe("1");
@@ -235,28 +230,34 @@ test("导出工作区数据：下载的 JSON 记录当前进度", async ({ page 
   expect(workspace.analysisVariable).toBe(indexKey);
 });
 
-// 已知缺陷（修复后把 .fixme 去掉即可，测试内容就是要达到的目标）。
+// 下面两个测试提交时是失败的，修复之前保持失败状态，作为“失败测试 → 定位 → 修复 → 通过”证据链的第一步。
+//
 // 现象：点“导出 PDF”后没有下载文件，状态栏显示“已打开浏览器打印兜底窗口”；“导出 PNG”提示
 // “Attempting to parse an unsupported color function "color"”。
 // 根因：海报渲染在第 7 步卡片内部，页面装饰规则 .card[data-step] h2::before 的
 // box-shadow: color-mix(...) 同时命中了海报标题 h2.poster-title::before。浏览器把它计算成
 // color(srgb … / 0.18)，html2canvas 1.4.1 不认识 color()，于是整张海报的截图失败。
 // 12 种排版都复现，海报里只有这一处不兼容的颜色。
-test.fixme("导出 PDF 应下载到 PDF 文件", async ({ page }) => {
+test("导出 PDF 应下载到 PDF 文件", async ({ page }) => {
   await openWeek4(page);
   await generatePoster(page);
 
-  const downloadPromise = page.waitForEvent("download", { timeout: 90000 });
-  await page.locator("#exportPdfButton").click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^ET_Week4_海报_示例班C_第1组_小组层面_\d{8}_\d{4}\.pdf$/);
-
-  const stream = await download.createReadStream();
-  const chunks = [];
-  for await (const chunk of stream) chunks.push(chunk);
-  const bytes = Buffer.concat(chunks);
+  const { name, bytes } = await downloadBytes(page, () => page.locator("#exportPdfButton").click());
+  expect(name).toMatch(/^ET_Week4_海报_示例班C_第1组_小组层面_\d{8}_\d{4}\.pdf$/);
   expect(bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
   expect(bytes.byteLength).toBeGreaterThan(10000);
+  await expect(page.locator("#exportStatus")).toContainText(`已导出 PDF：${name}`);
+});
+
+test("导出 PNG 应下载到 PNG 文件", async ({ page }) => {
+  await openWeek4(page);
+  await generatePoster(page);
+
+  const { name, bytes } = await downloadBytes(page, () => page.locator("#exportPngButton").click());
+  expect(name).toMatch(/^ET_Week4_海报_示例班C_第1组_小组层面_\d{8}_\d{4}\.png$/);
+  expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  expect(bytes.byteLength).toBeGreaterThan(10000);
+  await expect(page.locator("#exportStatus")).toContainText(`已导出 PNG：${name}`);
 });
 
 test("导出失败时向用户说明情况，不静默失败（上面已知缺陷下的当前行为）", async ({ page }) => {

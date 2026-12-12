@@ -66,6 +66,17 @@ async function week4Ready(page) {
   await expect(page.locator("#dataCheckPanel .check-item")).toHaveCount(8);
 }
 
+/** 触发一次下载并读出文件内容。trigger 里执行会产生下载的操作（例如点击导出按钮）。 */
+export async function downloadBytes(page, trigger) {
+  const downloadPromise = page.waitForEvent("download", { timeout: 90000 });
+  await trigger();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return { name: download.suggestedFilename(), bytes: Buffer.concat(chunks) };
+}
+
 /** 摸牌并确认揭晓，返回本组抽到的指标代码（如 PNE） */
 export async function drawLottery(page) {
   await page.locator("#lotteryPanel button").first().click();
