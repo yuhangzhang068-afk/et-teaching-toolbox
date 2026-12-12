@@ -1163,6 +1163,15 @@
   text-align: right;
 }
 
+/* 数据性质说明：数据文件带 meta.dataNotice 时才渲染（例如合成示例数据）。
+   PDF、PNG 导出和浏览器打印兜底三条路径里都保留这一行。 */
+.poster-data-notice {
+  margin-top: 6px;
+  color: var(--poster-text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
 @media (max-width: 900px) {
   .poster-canvas {
     min-width: 980px;

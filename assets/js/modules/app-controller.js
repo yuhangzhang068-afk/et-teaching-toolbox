@@ -3730,6 +3730,8 @@ function renderPosterPreview() {
   const chartMode = chartModeSelect?.value || "bar";
   const gelText = gelInterpretation?.value.trim() || "学生尚未填写胶图判读说明。";
   const conclusionText = studentConclusion?.value.trim() || "学生尚未填写结果与讨论。";
+  // 数据文件带有 meta.dataNotice 时（例如合成示例数据），在海报页脚注明数据性质；真实数据没有这一行
+  const dataNotice = getDataNotice();
 
   const metaItems = [
     `<span>${escapeHtml(info.className)}</span>`,
@@ -3796,6 +3798,7 @@ function renderPosterPreview() {
       <div class="poster-footer-note">
         本海报由《ET创新实验》课堂教学网页生成；结果仅用于课程教学与探索性分析。
       </div>
+      ${dataNotice ? `<p class="poster-data-notice">${escapeHtml(dataNotice)}</p>` : ""}
     </div>
   `;
 }
@@ -4010,6 +4013,13 @@ function exportPosterToPdfByPrintFallback() {
 
     .poster-footer-note {
       display: none !important;
+    }
+
+    /* 数据性质说明（合成示例数据）在打印兜底里也要保留 */
+    .poster-data-notice {
+      margin-top: 4px !important;
+      font-size: 8.5px !important;
+      line-height: 1.3 !important;
     }
 
     .poster-matrix-table,
@@ -4623,6 +4633,8 @@ function exportWorkspaceData() {
   }
 
   snapshot.schemaVersion = CURRENT_SCHEMA_VERSION;
+  // 让导出的文件自己说明用的是哪一份数据（合成示例数据会在这里注明）
+  snapshot.dataNotice = getDataNotice();
   const dataStr = JSON.stringify(snapshot, null, 2);
   const blob = new Blob([dataStr], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -4713,6 +4725,7 @@ function buildSubmissionWorkspace() {
       courseYear: DATA?.meta?.courseYear || "",
       compatibleGroup: DATA?.meta?.compatibleGroup || "",
       classSampleCount: classData?.samples?.length || 0,
+      dataNotice: getDataNotice(),
     },
     uploadedGelImage: {
       fileName: uploadedGelImageName || "",
@@ -4764,6 +4777,7 @@ function buildSubmissionMetadata(workspace, flags = {}) {
     memberRank: workspace.memberRank,
     selectedIndex: workspace.selectedIndex,
     dataVersion: workspace.dataVersion,
+    dataNotice: workspace.dataMeta?.dataNotice || "",
     hasPosterPng: !!flags.hasPosterPng,
     hasPosterPdf: !!flags.hasPosterPdf,
     hasWorkspace: true,
@@ -4783,6 +4797,7 @@ function buildSubmissionSummary(workspace) {
     `研究指标：${workspace.selectedIndex || "未锁定"}`,
     `海报标题：${workspace.posterTitle || "未填写"}`,
     `导出时间：${workspace.exportTime}`,
+    ...(workspace.dataMeta?.dataNotice ? [`数据性质：${workspace.dataMeta.dataNotice}`] : []),
     `是否填写胶图判读：${workspace.gelInterpretation?.trim() ? "是" : "否"}`,
     `是否确认矩阵：${workspace.finalStudentMatrix ? "是" : "否"}`,
     `是否填写学生结论：${workspace.studentConclusion?.trim() ? "是" : "否"}`,

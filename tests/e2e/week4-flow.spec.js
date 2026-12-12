@@ -228,6 +228,7 @@ test("导出工作区数据：下载的 JSON 记录当前进度", async ({ page 
   expect(workspace.finalStudentMatrixGroupId).toBe("1");
   expect(workspace.finalStudentMatrix).toBeTruthy();
   expect(workspace.analysisVariable).toBe(indexKey);
+  expect(workspace.dataNotice).toBe(NOTICE);
 });
 
 // 这两个测试最初是作为失败测试提交的（见 docs/case-studies/ 里的案例）。
@@ -304,11 +305,76 @@ test("导出库加载不了时，PDF 导出退回浏览器打印窗口并说明�
   const popup = await popupPromise;
   await popup.waitForLoadState();
   await expect(popup.locator("#printPage .poster-canvas")).toBeVisible();
+  await expect(popup.locator("#printPage .poster-data-notice")).toHaveText(NOTICE);
   await expect(page.locator("#exportStatus")).toContainText("已打开浏览器打印兜底窗口");
   await popup.close();
 
   await page.locator("#exportPngButton").click();
   await expect(page.locator("#exportStatus")).toContainText("html2canvas 未加载成功");
+});
+
+test("海报页脚注明数据性质；数据文件没有说明时，海报里没有这一行", async ({ page, browser, baseURL }) => {
+  await openWeek4(page);
+  await generatePoster(page);
+  await expect(page.locator("#posterCanvas .poster-data-notice")).toHaveText(NOTICE);
+  await expect(page.locator("#posterCanvas .poster-data-notice")).toBeVisible();
+
+  // 模拟真实数据部署：把数据文件里的 meta.dataNotice 去掉。海报和其他导出内容不应出现这一行。
+  const realDataContext = await browser.newContext({ baseURL });
+  const realData = await realDataContext.newPage();
+  await realData.route("**/assets/js/data/week4-data.js*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/,\s*"dataNotice": "[^"]*"/, "") });
+  });
+  await realData.goto("/index.html#week4");
+  await expect(realData.locator("#dataCheckPanel .check-item")).toHaveCount(7);
+  await expect(realData.locator("#dataNoticeBadge")).toBeHidden();
+  await generatePoster(realData);
+  await expect(realData.locator("#posterCanvas .poster-footer-note")).toBeVisible();
+  await expect(realData.locator("#posterCanvas .poster-data-notice")).toHaveCount(0);
+  const exported = JSON.parse(
+    (await downloadBytes(realData, () => realData.locator("#exportWorkspaceBtn").click())).bytes.toString("utf8")
+  );
+  expect(exported.dataNotice).toBe("");
+  await realDataContext.close();
+});
+
+test("课程提交包：zip 里的工作区数据、元数据和摘要都注明数据性质", async ({ page }) => {
+  await openWeek4(page);
+  const indexKey = await generatePoster(page);
+
+  // 没有选匿名编码时先提示信息不完整，确认后继续导出
+  const { name, bytes } = await downloadBytes(page, async () => {
+    await page.locator("#exportSubmissionPkgBtn").click();
+    const modal = page.locator("#confirmModalOverlay");
+    await expect(modal).toContainText("提交包信息不完整");
+    await page.locator("#confirmModalOkBtn").click();
+  });
+  expect(name).toMatch(/^ET_Week4_submission_示例班C_G1_noCode_\d{8}_\d{4}\.zip$/);
+
+  // 页面里已经加载了 JSZip，用它来读这个 zip
+  const files = await page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const zip = await window.JSZip.loadAsync(data);
+    const entries = {};
+    for (const [fileName, entry] of Object.entries(zip.files)) entries[fileName] = await entry.async("string");
+    return entries;
+  }, bytes.toString("base64"));
+  expect(Object.keys(files).sort()).toEqual(
+    ["README_SUBMISSION.txt", "matrix.csv", "metadata.json", "student_summary.txt", "workspace.json"].sort()
+  );
+
+  const workspace = JSON.parse(files["workspace.json"]);
+  expect(workspace.schemaVersion).toBe("4.4.0");
+  expect(workspace.dataVersion).toBe("4.4.0-synthetic");
+  expect(workspace.dataMeta.dataNotice).toBe(NOTICE);
+  expect(workspace.selectedIndex).toBe(indexKey);
+  expect(files["matrix.csv"].trim().split("\n")).toHaveLength(1 + 5); // 表头 + 阴性对照、阳性对照和 3 个样本
+
+  const metadata = JSON.parse(files["metadata.json"]);
+  expect(metadata.dataNotice).toBe(NOTICE);
+  expect(metadata.missingAnonymousCode).toBe(true);
+  expect(files["student_summary.txt"]).toContain(`数据性质：${NOTICE}`);
 });
 
 test("维护者预览页同样标明合成数据，主流程可用", async ({ page }) => {
