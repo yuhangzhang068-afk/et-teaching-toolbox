@@ -49,7 +49,6 @@ FORBIDDEN_DIR_PREFIXES = (
     "release/",
     "outputs/",
     ".claude/",
-    "docs/demo-data/",
     ".vscode/",
     ".idea/",
 )
@@ -61,6 +60,9 @@ DATA_FILE_EXTS = {
 }
 IMAGE_FILE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}
 BINARY_ALLOW_PREFIXES = ("tests/fixtures/", "docs/images/")
+# 白名单目录之外唯一允许入库的数据文件：由 scripts/generate_admin_demo_data.py 从合成数据生成的演示 Excel。
+# 它的内容无法按文本检查，靠该脚本的 --check 校验与生成结果一致。
+BINARY_ALLOW_EXACT = ("docs/demo-data/admin_demo_from_current_week4_data.xlsx",)
 LARGE_FILE_BYTES = 2 * 1024 * 1024
 
 # 检查脚本自身、白名单和它的测试文件里写着规则样本，不扫描。
@@ -183,7 +185,7 @@ RULES = (
 
 PATH_RULES = {
     "forbidden_dir": "不应入库的目录",
-    "binary_outside_allowlist": "数据或图片文件只能放在 tests/fixtures/ 或 docs/images/",
+    "binary_outside_allowlist": "数据或图片文件只能放在 tests/fixtures/ 或 docs/images/（docs/demo-data/ 里由脚本生成的演示 Excel 除外）",
     "large_file": "超过 2 MB 的文件",
     "binary_file": "无法按内容检查的二进制文件",
     "encoding": "不是 UTF-8 文本，无法按内容检查",
@@ -227,7 +229,7 @@ def _path_findings(rel_path: str, size: int) -> tuple[list[tuple[str, str]], boo
         findings.append(("forbidden_dir", PATH_RULES["forbidden_dir"]))
     ext = os.path.splitext(rel_path)[1].lower()
     is_limited_type = ext in DATA_FILE_EXTS or ext in IMAGE_FILE_EXTS
-    if is_limited_type and not rel_path.startswith(BINARY_ALLOW_PREFIXES):
+    if is_limited_type and not rel_path.startswith(BINARY_ALLOW_PREFIXES) and rel_path not in BINARY_ALLOW_EXACT:
         findings.append(("binary_outside_allowlist", PATH_RULES["binary_outside_allowlist"]))
     if size > LARGE_FILE_BYTES:
         findings.append(("large_file", PATH_RULES["large_file"]))

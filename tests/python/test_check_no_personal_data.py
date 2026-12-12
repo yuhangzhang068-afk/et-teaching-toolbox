@@ -187,11 +187,19 @@ class ScanTreeCase(unittest.TestCase):
     def test_forbidden_directories_are_flagged(self):
         self.write("release/package.zip", b"PK\x03\x04fake")
         self.write("outputs/20260101.xlsx", b"PK\x03\x04fake")
-        self.write("docs/demo-data/demo.json", "{}\n")
+        self.write(".claude/settings.json", "{}\n")
         self.assertEqual(
             {"forbidden_dir", "binary_outside_allowlist"},
             self.rules_in_tree(),
         )
+
+    def test_only_the_generated_demo_excel_is_allowed_outside_fixture_dirs(self):
+        # docs/demo-data/ 里的 Excel 演示文件由脚本从合成数据生成；同目录下的其他数据文件仍然要报出来
+        demo = "docs/demo-data/admin_demo_from_current_week4_data.xlsx"
+        self.write("docs/demo-data/other.xlsx", b"PK\x03\x04fake")
+        self.write(demo, b"PK\x03\x04fake")
+        findings = {finding.path: finding.rule for finding in chk.scan(self.root, self.allow)[0]}
+        self.assertEqual({"docs/demo-data/other.xlsx": "binary_outside_allowlist"}, findings)
 
     def test_oversized_file_is_flagged(self):
         self.write("big.txt", "x" * (chk.LARGE_FILE_BYTES + 1))

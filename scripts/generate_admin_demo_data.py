@@ -2,17 +2,24 @@
 """
 Generate admin import demo files from the current Week4 dataset.
 (in the public repository this dataset is synthetic)
+
+Usage:
+    python3 scripts/generate_admin_demo_data.py           regenerate the files in docs/demo-data/
+    python3 scripts/generate_admin_demo_data.py --check   verify the committed files match the generator (for CI)
+
+Requires openpyxl.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
 from copy import deepcopy
 from pathlib import Path
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
@@ -20,6 +27,9 @@ from openpyxl.utils import get_column_letter
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "assets/js/data/week4-data.js"
 OUTPUT_DIR = PROJECT_ROOT / "docs/demo-data"
+JSON_NAME = "admin_demo_from_current_week4_data.json"
+XLSX_NAME = "admin_demo_from_current_week4_data.xlsx"
+JS_NAME = "data.generated.demo.js"
 
 DATASET_META = {
     "datasetId": "ET_WEEK4_2026_DEMO",
@@ -27,7 +37,7 @@ DATASET_META = {
     "courseYear": "2026",
     "schemaVersion": "4.2.0",
     "compatibleGroup": "ET_WEEK4_ORAL_MICROBIOME_V1",
-    "dataDescription": "由当前 week4-data.js 回填生成的 示例班A、示例班B、示例班C admin 导入演示数据（公开仓库为合成示例数据）",
+    "dataDescription": "由当前 week4-data.js 回填生成的 admin 导入演示数据（公开仓库为合成示例数据）",
 }
 
 QUESTION_CONCEPT_IDS = {
@@ -185,7 +195,7 @@ def build_demo_workbook(data: dict, generated: dict) -> Workbook:
 
     append_sheet(wb, "使用说明", [
         ["使用说明", "填写要求", "常见错误"],
-        ["demo 来源", "本文件由当前 week4-data.js 自动回填生成，覆盖 示例班A、示例班B、示例班C。公开仓库中的数据为合成示例数据。", "仅作 admin.html 导入和兼容性测试样例。"],
+        ["demo 来源", f"本文件由当前 week4-data.js 自动回填生成，覆盖 {'、'.join(data['meta']['availableClasses'])}。公开仓库中的数据为合成示例数据。", "仅作 admin.html 导入和兼容性测试样例。"],
         ["跨年度字段", "datasetId、datasetVersion、courseYear、compatibleGroup、conceptId 等用于兼容性报告。", "这些字段不会触发自动合并。"],
         ["部署边界", "admin.html 只导出文件，不保存服务器、不自动发布。", "生成文件需维护者审核后部署。"],
     ])
@@ -291,16 +301,9 @@ def build_demo_workbook(data: dict, generated: dict) -> Workbook:
     return wb
 
 
-def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def build_outputs() -> dict:
     data = load_week4_data()
     generated = build_generated_data(data)
-
-    (OUTPUT_DIR / "admin_demo_from_current_week4_data.json").write_text(
-        json.dumps(generated, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
     js = (
         "/* Auto-generated demo data from current week4-data.js. */\n"
         f"export const WEEK4_DATA = {json.dumps(generated, ensure_ascii=False, indent=2)};\n\n"
@@ -308,13 +311,66 @@ def main() -> None:
         "  window.ET_WEEK4_DATA = WEEK4_DATA;\n"
         "}\n"
     )
-    (OUTPUT_DIR / "data.generated.demo.js").write_text(js, encoding="utf-8")
+    return {
+        JSON_NAME: json.dumps(generated, ensure_ascii=False, indent=2),
+        JS_NAME: js,
+        XLSX_NAME: build_demo_workbook(data, generated),
+    }
 
-    wb = build_demo_workbook(data, generated)
-    wb.save(OUTPUT_DIR / "admin_demo_from_current_week4_data.xlsx")
 
+def _sheet_values(workbook: Workbook) -> dict:
+    # 空字符串写入 Excel 后是空单元格，读回来是 None，比对时按空处理。
+    def value(cell):
+        return None if cell.value == "" else cell.value
+
+    return {
+        sheet.title: [[value(cell) for cell in row] for row in sheet.iter_rows()]
+        for sheet in workbook.worksheets
+    }
+
+
+def check_outputs(outputs: dict) -> list[str]:
+    """Return the names of files in docs/demo-data/ that differ from the generator output."""
+    stale = []
+    for name, content in outputs.items():
+        path = OUTPUT_DIR / name
+        if not path.exists():
+            stale.append(name)
+            continue
+        if isinstance(content, Workbook):
+            # Excel 文件带有生成时间，字节不会稳定；按单元格取值比较。
+            if _sheet_values(load_workbook(path)) != _sheet_values(content):
+                stale.append(name)
+        elif path.read_text(encoding="utf-8") != content:
+            stale.append(name)
+    return stale
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate admin import demo files from the synthetic Week4 dataset")
+    parser.add_argument("--check", action="store_true", help="verify the files in docs/demo-data/ without writing")
+    args = parser.parse_args(argv)
+
+    outputs = build_outputs()
+    if args.check:
+        stale = check_outputs(outputs)
+        if stale:
+            print("以下演示文件与生成器输出不一致，请重新运行 python3 scripts/generate_admin_demo_data.py：")
+            for name in stale:
+                print(f"  docs/demo-data/{name}")
+            return 1
+        print(f"演示数据校验通过：{len(outputs)} 个文件与生成器输出一致。")
+        return 0
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name, content in outputs.items():
+        if isinstance(content, Workbook):
+            content.save(OUTPUT_DIR / name)
+        else:
+            (OUTPUT_DIR / name).write_text(content, encoding="utf-8")
     print("Generated demo files in docs/demo-data")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -28,8 +28,11 @@ test-results/
 playwright-report/
 coverage/
 
-# 本地生成的演示数据（python3 scripts/generate_admin_demo_data.py）
-docs/demo-data/
+# docs/demo-data/ 里只有脚本从合成数据生成的三个演示文件入库，其余内容忽略
+docs/demo-data/*
+!docs/demo-data/admin_demo_from_current_week4_data.json
+!docs/demo-data/admin_demo_from_current_week4_data.xlsx
+!docs/demo-data/data.generated.demo.js
 outputs/
 
 # 编辑器

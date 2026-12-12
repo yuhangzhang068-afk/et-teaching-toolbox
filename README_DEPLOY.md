@@ -229,18 +229,24 @@ http://your-server/et-teaching-toolbox/admin.html
 
 ### Demo 数据
 
-`docs/demo-data/` 提供由当前 `week4-data.js` 回填生成的演示文件（公开仓库中为合成示例数据）：
+`docs/demo-data/` 提供由当前 `week4-data.js` 回填生成的演示文件。公开仓库中的 `week4-data.js` 是合成示例数据（见 `scripts/generate_synthetic_week4.py`），所以这三个文件也只含合成样本：
 
 | 文件 | 用途 |
 |------|------|
-| `admin_demo_from_current_week4_data.xlsx` | 可上传至 `admin.html` 的 Excel demo，覆盖 示例班A、示例班B、示例班C 的合成示例样本 |
+| `admin_demo_from_current_week4_data.xlsx` | 可上传至 `admin.html` 的 Excel demo，覆盖 `week4-data.js` 里的全部班级（当前为示例班A–D） |
 | `admin_demo_from_current_week4_data.json` | 同一 demo 数据的 JSON 版本 |
 | `data.generated.demo.js` | demo 生成数据，可用于临时替换 `assets/js/data/week4-data.js` 做兼容性回归 |
 
-如数据结构更新，可运行：
+如数据结构更新，可运行（需要 `openpyxl`）：
 
 ```bash
 python3 scripts/generate_admin_demo_data.py
+```
+
+CI 用下面的命令确认入库的演示文件与生成器输出一致：
+
+```bash
+python3 scripts/generate_admin_demo_data.py --check
 ```
 
 ### 跨年度兼容说明
