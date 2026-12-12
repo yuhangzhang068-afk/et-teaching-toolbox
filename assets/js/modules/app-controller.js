@@ -1214,6 +1214,12 @@ function createCheckItem(title, desc, status, statusText) {
   return item;
 }
 
+// 数据文件里的可选说明（meta.dataNotice），用于标明数据性质，例如“合成示例数据”。没有则返回空字符串。
+function getDataNotice() {
+  const notice = DATA?.meta?.dataNotice ?? getBaseWeek4Meta().dataNotice;
+  return typeof notice === "string" ? notice.trim() : "";
+}
+
 async function runDataChecks() {
   dataCheckPanel.innerHTML = "";
 
@@ -1244,6 +1250,12 @@ async function runDataChecks() {
 
   syncCurrentClassData();
   const classData = getCurrentClassData();
+  const dataNotice = getDataNotice();
+  const noticeBadge = document.getElementById("dataNoticeBadge");
+  if (noticeBadge) {
+    noticeBadge.textContent = dataNotice;
+    noticeBadge.hidden = !dataNotice;
+  }
   const currentClassName = DATA.meta?.className || getCurrentClassId();
   const sampleCount = Array.isArray(DATA.samples) ? DATA.samples.length : 0;
   const groupCount = Object.keys(DATA.groups ?? {}).length;
@@ -1301,6 +1313,15 @@ async function runDataChecks() {
     desc: `当前读取到 ${uniqueIds.size} 个唯一匿名编码。`,
     ok: uniqueIds.size === DATA.samples.length,
   });
+
+  // 数据文件带有 meta.dataNotice 时（例如合成示例数据），在检查列表里说明数据性质
+  if (dataNotice) {
+    checks.push({
+      title: "数据性质",
+      desc: dataNotice,
+      ok: true,
+    });
+  }
 
   for (const [index, check] of checks.entries()) {
     const status = check.ok ? "ok" : check.warnOnly ? "warn" : "error";

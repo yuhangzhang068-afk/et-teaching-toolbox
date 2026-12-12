@@ -1,13 +1,12 @@
-# 结构骨架（仅键名、类型、数组长度，不含真实取值）
-# 公开版必须用合成数据按此结构重建 assets/js/data/week4-data.js
+# 结构骨架（仅键名、类型、数组长度）
+# 由 scripts/generate_synthetic_week4.py 从合成示例数据导出，不含任何样本取值。
 meta.project: str
 meta.version: str
 meta.className: str
 meta.defaultClassName: str
-meta.availableClasses: list[4] of ['str']
+meta.availableClasses: list[4] of 'str'
 meta.sampleCount: int
 meta.dataSource: str
-meta.excludedSheets: list[2] of ['str']
 meta.gelResultSheet: str
 meta.gelResultUpdatedSampleCount: int
 meta.hasGelMatrix: bool
@@ -16,6 +15,7 @@ meta.gelMatrixSource: str
 meta.combinedSampleCount: int
 meta.groupingMethod: str
 meta.associationMethodRule: str
+meta.dataNotice: str
 classes.示例班A.meta.className: str
 classes.示例班A.meta.sampleCount: int
 classes.示例班A.meta.dataSource: str
@@ -23,53 +23,53 @@ classes.示例班A.meta.questionnaireSourceSheet: str
 classes.示例班A.meta.hasGelMatrix: bool
 classes.示例班A.meta.gelMatrixStatus: str
 classes.示例班A.meta.gelMatrixSource: str
-classes.示例班A.groups.1: list[4] of ['str']
-classes.示例班A.groups.2: list[4] of ['str']
-classes.示例班A.groups.3: list[4] of ['str']
-classes.示例班A.groups.4: list[4] of ['str']
-classes.示例班A.samples: list[16] of ['dict']
-classes.示例班A.samples[0].id: str
-classes.示例班A.samples[0].className: str
-classes.示例班A.samples[0].group: str
-classes.示例班A.samples[0].memberRank: str
-classes.示例班A.samples[0].Q2: int
-classes.示例班A.samples[0].Q3: int
-classes.示例班A.samples[0].Q4: int
-classes.示例班A.samples[0].Q5: int
-classes.示例班A.samples[0].Q6: int
-classes.示例班A.samples[0].Q7: int
-classes.示例班A.samples[0].Q8: int
-classes.示例班A.samples[0].Q9: int
-classes.示例班A.samples[0].Q10: int
-classes.示例班A.samples[0].Q11: int
-classes.示例班A.samples[0].Q12: int
-classes.示例班A.samples[0].Q13: int
-classes.示例班A.samples[0].Q14: int
-classes.示例班A.samples[0].Q15: int
-classes.示例班A.samples[0].Q16: int
-classes.示例班A.samples[0].Q17: int
-classes.示例班A.samples[0].Q18: int
-classes.示例班A.samples[0].Q19: int
-classes.示例班A.samples[0].Q20: int
-classes.示例班A.samples[0].Q21: int
-classes.示例班A.samples[0].Q22: int
-classes.示例班A.samples[0].Q23: int
-classes.示例班A.samples[0].SAP_raw: int
-classes.示例班A.samples[0].PNE_raw: int
-classes.示例班A.samples[0].BCI_raw: int
-classes.示例班A.samples[0].GIP_raw: int
-classes.示例班A.samples[0].HSD_raw: int
-classes.示例班A.samples[0].SAP: int
-classes.示例班A.samples[0].PNE: int
-classes.示例班A.samples[0].BCI: int
-classes.示例班A.samples[0].GIP: int
-classes.示例班A.samples[0].HSD: float
-classes.示例班A.samples[0].gel_16S: int
-classes.示例班A.samples[0].gel_Ss: int
-classes.示例班A.samples[0].gel_N: int
-classes.示例班A.samples[0].gel_R: int
-classes.示例班A.samples[0].gel_Sm: int
-classes.示例班A.samples[0].gel_Pg: int
+classes.示例班A.groups.1: list[4] of 'str'
+classes.示例班A.groups.2: list[4] of 'str'
+classes.示例班A.groups.3: list[4] of 'str'
+classes.示例班A.groups.4: list[4] of 'str'
+classes.示例班A.samples: list[16] of dict，每项字段：
+  id: str
+  className: str
+  group: str
+  memberRank: str
+  Q2: int
+  Q3: int
+  Q4: int
+  Q5: int
+  Q6: int
+  Q7: int
+  Q8: int
+  Q9: int
+  Q10: int
+  Q11: int
+  Q12: int
+  Q13: int
+  Q14: int
+  Q15: int
+  Q16: int
+  Q17: int
+  Q18: int
+  Q19: int
+  Q20: int
+  Q21: int
+  Q22: int
+  Q23: int
+  SAP_raw: int
+  PNE_raw: int
+  BCI_raw: int
+  GIP_raw: int
+  HSD_raw: int
+  SAP: float
+  PNE: float
+  BCI: int
+  GIP: float
+  HSD: float
+  gel_16S: int
+  gel_Ss: int
+  gel_N: int
+  gel_R: int
+  gel_Sm: int
+  gel_Pg: int
 classes.示例班B.meta.className: str
 classes.示例班B.meta.sampleCount: int
 classes.示例班B.meta.dataSource: str
@@ -77,53 +77,11 @@ classes.示例班B.meta.questionnaireSourceSheet: str
 classes.示例班B.meta.hasGelMatrix: bool
 classes.示例班B.meta.gelMatrixStatus: str
 classes.示例班B.meta.gelMatrixSource: str
-classes.示例班B.groups.1: list[4] of ['str']
-classes.示例班B.groups.2: list[4] of ['str']
-classes.示例班B.groups.3: list[4] of ['str']
-classes.示例班B.groups.4: list[3] of ['str']
-classes.示例班B.samples: list[15] of ['dict']
-classes.示例班B.samples[0].id: str
-classes.示例班B.samples[0].className: str
-classes.示例班B.samples[0].group: str
-classes.示例班B.samples[0].memberRank: str
-classes.示例班B.samples[0].Q2: int
-classes.示例班B.samples[0].Q3: int
-classes.示例班B.samples[0].Q4: int
-classes.示例班B.samples[0].Q5: int
-classes.示例班B.samples[0].Q6: int
-classes.示例班B.samples[0].Q7: int
-classes.示例班B.samples[0].Q8: int
-classes.示例班B.samples[0].Q9: int
-classes.示例班B.samples[0].Q10: int
-classes.示例班B.samples[0].Q11: int
-classes.示例班B.samples[0].Q12: int
-classes.示例班B.samples[0].Q13: int
-classes.示例班B.samples[0].Q14: int
-classes.示例班B.samples[0].Q15: int
-classes.示例班B.samples[0].Q16: int
-classes.示例班B.samples[0].Q17: int
-classes.示例班B.samples[0].Q18: int
-classes.示例班B.samples[0].Q19: int
-classes.示例班B.samples[0].Q20: int
-classes.示例班B.samples[0].Q21: int
-classes.示例班B.samples[0].Q22: int
-classes.示例班B.samples[0].Q23: int
-classes.示例班B.samples[0].SAP_raw: int
-classes.示例班B.samples[0].PNE_raw: int
-classes.示例班B.samples[0].BCI_raw: int
-classes.示例班B.samples[0].GIP_raw: int
-classes.示例班B.samples[0].HSD_raw: int
-classes.示例班B.samples[0].SAP: float
-classes.示例班B.samples[0].PNE: float
-classes.示例班B.samples[0].BCI: int
-classes.示例班B.samples[0].GIP: int
-classes.示例班B.samples[0].HSD: float
-classes.示例班B.samples[0].gel_16S: int
-classes.示例班B.samples[0].gel_Ss: int
-classes.示例班B.samples[0].gel_N: int
-classes.示例班B.samples[0].gel_R: int
-classes.示例班B.samples[0].gel_Sm: int
-classes.示例班B.samples[0].gel_Pg: int
+classes.示例班B.groups.1: list[4] of 'str'
+classes.示例班B.groups.2: list[4] of 'str'
+classes.示例班B.groups.3: list[4] of 'str'
+classes.示例班B.groups.4: list[3] of 'str'
+classes.示例班B.samples: list[15] of dict，每项字段：
 classes.示例班C.meta.className: str
 classes.示例班C.meta.sampleCount: int
 classes.示例班C.meta.dataSource: str
@@ -131,157 +89,25 @@ classes.示例班C.meta.questionnaireSourceSheet: str
 classes.示例班C.meta.hasGelMatrix: bool
 classes.示例班C.meta.gelMatrixStatus: str
 classes.示例班C.meta.gelMatrixSource: str
-classes.示例班C.groups.1: list[3] of ['str']
-classes.示例班C.groups.2: list[4] of ['str']
-classes.示例班C.groups.3: list[4] of ['str']
-classes.示例班C.groups.4: list[4] of ['str']
-classes.示例班C.samples: list[15] of ['dict']
-classes.示例班C.samples[0].id: str
-classes.示例班C.samples[0].className: str
-classes.示例班C.samples[0].group: str
-classes.示例班C.samples[0].memberRank: str
-classes.示例班C.samples[0].Q2: int
-classes.示例班C.samples[0].Q3: int
-classes.示例班C.samples[0].Q4: int
-classes.示例班C.samples[0].Q5: int
-classes.示例班C.samples[0].Q6: int
-classes.示例班C.samples[0].Q7: int
-classes.示例班C.samples[0].Q8: int
-classes.示例班C.samples[0].Q9: int
-classes.示例班C.samples[0].Q10: int
-classes.示例班C.samples[0].Q11: int
-classes.示例班C.samples[0].Q12: int
-classes.示例班C.samples[0].Q13: int
-classes.示例班C.samples[0].Q14: int
-classes.示例班C.samples[0].Q15: int
-classes.示例班C.samples[0].Q16: int
-classes.示例班C.samples[0].Q17: int
-classes.示例班C.samples[0].Q18: int
-classes.示例班C.samples[0].Q19: int
-classes.示例班C.samples[0].Q20: int
-classes.示例班C.samples[0].Q21: int
-classes.示例班C.samples[0].Q22: int
-classes.示例班C.samples[0].Q23: int
-classes.示例班C.samples[0].SAP_raw: int
-classes.示例班C.samples[0].PNE_raw: int
-classes.示例班C.samples[0].BCI_raw: int
-classes.示例班C.samples[0].GIP_raw: int
-classes.示例班C.samples[0].HSD_raw: int
-classes.示例班C.samples[0].SAP: float
-classes.示例班C.samples[0].PNE: float
-classes.示例班C.samples[0].BCI: int
-classes.示例班C.samples[0].GIP: int
-classes.示例班C.samples[0].HSD: float
-classes.示例班C.samples[0].gel_16S: int
-classes.示例班C.samples[0].gel_Ss: int
-classes.示例班C.samples[0].gel_N: int
-classes.示例班C.samples[0].gel_R: int
-classes.示例班C.samples[0].gel_Sm: int
-classes.示例班C.samples[0].gel_Pg: int
+classes.示例班C.groups.1: list[3] of 'str'
+classes.示例班C.groups.2: list[4] of 'str'
+classes.示例班C.groups.3: list[4] of 'str'
+classes.示例班C.groups.4: list[4] of 'str'
+classes.示例班C.samples: list[15] of dict，每项字段：
 classes.示例班D.meta.className: str
-classes.示例班D.meta.displayName: str
-classes.示例班D.meta.participantLabel: str
-classes.示例班D.meta.cohortType: str
 classes.示例班D.meta.sampleCount: int
 classes.示例班D.meta.dataSource: str
 classes.示例班D.meta.questionnaireSourceSheet: str
 classes.示例班D.meta.hasGelMatrix: bool
 classes.示例班D.meta.gelMatrixStatus: str
 classes.示例班D.meta.gelMatrixSource: str
-classes.示例班D.meta.dataQualityNote: str
-classes.示例班D.groups.1: list[5] of ['str']
-classes.示例班D.samples: list[5] of ['dict']
-classes.示例班D.samples[0].id: str
-classes.示例班D.samples[0].className: str
-classes.示例班D.samples[0].group: str
-classes.示例班D.samples[0].memberRank: str
-classes.示例班D.samples[0].cohortType: str
-classes.示例班D.samples[0].cohortLabel: str
-classes.示例班D.samples[0].Q2: int
-classes.示例班D.samples[0].Q3: int
-classes.示例班D.samples[0].Q4: int
-classes.示例班D.samples[0].Q5: int
-classes.示例班D.samples[0].Q6: int
-classes.示例班D.samples[0].Q7: int
-classes.示例班D.samples[0].Q8: int
-classes.示例班D.samples[0].Q9: int
-classes.示例班D.samples[0].Q10: int
-classes.示例班D.samples[0].Q11: int
-classes.示例班D.samples[0].Q12: int
-classes.示例班D.samples[0].Q13: int
-classes.示例班D.samples[0].Q14: int
-classes.示例班D.samples[0].Q15: int
-classes.示例班D.samples[0].Q16: int
-classes.示例班D.samples[0].Q17: int
-classes.示例班D.samples[0].Q18: int
-classes.示例班D.samples[0].Q19: int
-classes.示例班D.samples[0].Q20: int
-classes.示例班D.samples[0].Q21: int
-classes.示例班D.samples[0].Q22: int
-classes.示例班D.samples[0].Q23: int
-classes.示例班D.samples[0].SAP_raw: int
-classes.示例班D.samples[0].PNE_raw: int
-classes.示例班D.samples[0].BCI_raw: int
-classes.示例班D.samples[0].GIP_raw: int
-classes.示例班D.samples[0].HSD_raw: int
-classes.示例班D.samples[0].SAP: float
-classes.示例班D.samples[0].PNE: int
-classes.示例班D.samples[0].BCI: int
-classes.示例班D.samples[0].GIP: int
-classes.示例班D.samples[0].HSD: int
-classes.示例班D.samples[0].gel_16S: int
-classes.示例班D.samples[0].gel_Ss: int
-classes.示例班D.samples[0].gel_N: int
-classes.示例班D.samples[0].gel_R: int
-classes.示例班D.samples[0].gel_Sm: int
-classes.示例班D.samples[0].gel_Pg: int
-groups.1: list[3] of ['str']
-groups.2: list[4] of ['str']
-groups.3: list[4] of ['str']
-groups.4: list[4] of ['str']
-samples: list[15] of ['dict']
-samples[0].id: str
-samples[0].className: str
-samples[0].group: str
-samples[0].memberRank: str
-samples[0].Q2: int
-samples[0].Q3: int
-samples[0].Q4: int
-samples[0].Q5: int
-samples[0].Q6: int
-samples[0].Q7: int
-samples[0].Q8: int
-samples[0].Q9: int
-samples[0].Q10: int
-samples[0].Q11: int
-samples[0].Q12: int
-samples[0].Q13: int
-samples[0].Q14: int
-samples[0].Q15: int
-samples[0].Q16: int
-samples[0].Q17: int
-samples[0].Q18: int
-samples[0].Q19: int
-samples[0].Q20: int
-samples[0].Q21: int
-samples[0].Q22: int
-samples[0].Q23: int
-samples[0].SAP_raw: int
-samples[0].PNE_raw: int
-samples[0].BCI_raw: int
-samples[0].GIP_raw: int
-samples[0].HSD_raw: int
-samples[0].SAP: float
-samples[0].PNE: float
-samples[0].BCI: int
-samples[0].GIP: int
-samples[0].HSD: float
-samples[0].gel_16S: int
-samples[0].gel_Ss: int
-samples[0].gel_N: int
-samples[0].gel_R: int
-samples[0].gel_Sm: int
-samples[0].gel_Pg: int
+classes.示例班D.groups.1: list[5] of 'str'
+classes.示例班D.samples: list[5] of dict，每项字段：
+groups.1: list[3] of 'str'
+groups.2: list[4] of 'str'
+groups.3: list[4] of 'str'
+groups.4: list[4] of 'str'
+samples: list[15] of dict，每项字段：
 questionLabels.Q2: str
 questionLabels.Q3: str
 questionLabels.Q4: str
@@ -309,47 +135,47 @@ scoreOptionLabels.1: str
 scoreOptionLabels.2: str
 scoreOptionLabels.3: str
 scoreOptionLabels.4: str
-questionOptions.Q2: list[5] of ['str']
-questionOptions.Q3: list[5] of ['str']
-questionOptions.Q4: list[5] of ['str']
-questionOptions.Q5: list[5] of ['str']
-questionOptions.Q6: list[5] of ['str']
-questionOptions.Q7: list[5] of ['str']
-questionOptions.Q8: list[5] of ['str']
-questionOptions.Q9: list[5] of ['str']
-questionOptions.Q10: list[5] of ['str']
-questionOptions.Q11: list[5] of ['str']
-questionOptions.Q12: list[5] of ['str']
-questionOptions.Q13: list[5] of ['str']
-questionOptions.Q14: list[5] of ['str']
-questionOptions.Q15: list[5] of ['str']
-questionOptions.Q16: list[5] of ['str']
-questionOptions.Q17: list[5] of ['str']
-questionOptions.Q18: list[5] of ['str']
-questionOptions.Q19: list[5] of ['str']
-questionOptions.Q20: list[5] of ['str']
-questionOptions.Q21: list[5] of ['str']
-questionOptions.Q22: list[5] of ['str']
-questionOptions.Q23: list[5] of ['str']
+questionOptions.Q2: list[5] of 'str'
+questionOptions.Q3: list[5] of 'str'
+questionOptions.Q4: list[5] of 'str'
+questionOptions.Q5: list[5] of 'str'
+questionOptions.Q6: list[5] of 'str'
+questionOptions.Q7: list[5] of 'str'
+questionOptions.Q8: list[5] of 'str'
+questionOptions.Q9: list[5] of 'str'
+questionOptions.Q10: list[5] of 'str'
+questionOptions.Q11: list[5] of 'str'
+questionOptions.Q12: list[5] of 'str'
+questionOptions.Q13: list[5] of 'str'
+questionOptions.Q14: list[5] of 'str'
+questionOptions.Q15: list[5] of 'str'
+questionOptions.Q16: list[5] of 'str'
+questionOptions.Q17: list[5] of 'str'
+questionOptions.Q18: list[5] of 'str'
+questionOptions.Q19: list[5] of 'str'
+questionOptions.Q20: list[5] of 'str'
+questionOptions.Q21: list[5] of 'str'
+questionOptions.Q22: list[5] of 'str'
+questionOptions.Q23: list[5] of 'str'
 indexConfig.SAP.name: str
 indexConfig.SAP.fullName: str
-indexConfig.SAP.questions: list[4] of ['str']
+indexConfig.SAP.questions: list[4] of 'str'
 indexConfig.SAP.interpretation: str
 indexConfig.PNE.name: str
 indexConfig.PNE.fullName: str
-indexConfig.PNE.questions: list[2] of ['str']
+indexConfig.PNE.questions: list[2] of 'str'
 indexConfig.PNE.interpretation: str
 indexConfig.BCI.name: str
 indexConfig.BCI.fullName: str
-indexConfig.BCI.questions: list[5] of ['str']
+indexConfig.BCI.questions: list[5] of 'str'
 indexConfig.BCI.interpretation: str
 indexConfig.GIP.name: str
 indexConfig.GIP.fullName: str
-indexConfig.GIP.questions: list[3] of ['str']
+indexConfig.GIP.questions: list[3] of 'str'
 indexConfig.GIP.interpretation: str
 indexConfig.HSD.name: str
 indexConfig.HSD.fullName: str
-indexConfig.HSD.questions: list[4] of ['str']
+indexConfig.HSD.questions: list[4] of 'str'
 indexConfig.HSD.interpretation: str
 gelTargets.gel_16S.displayName: str
 gelTargets.gel_16S.fullName: str
@@ -370,9 +196,7 @@ gelTargets.gel_Pg.displayName: str
 gelTargets.gel_Pg.fullName: str
 gelTargets.gel_Pg.expectedBp: int
 
-# 原文件在对象之后的其余部分（前 300 字符，用于了解导出方式）：
-;
-
+# 数据文件在对象之后的其余部分：
 if (typeof window !== "undefined") {
   window.ET_WEEK4_DATA = WEEK4_DATA;
 }
