@@ -2872,24 +2872,33 @@ textarea:focus {
   --step-1: #6366f1;
   --step-1-soft: #eef2ff;
   --step-1-deep: #4338ca;
+  /* 标题竖条的光晕：步骤色加 18% 不透明度。写成 rgba 而不用 color-mix()，因为海报也渲染在
+     步骤卡片里面，而导出海报用的 html2canvas 1.4.1 只认 rgb / rgba / hsl 这些写法。 */
+  --step-1-glow: rgba(99, 102, 241, 0.18);
   --step-2: #0ea5e9;
   --step-2-soft: #e0f2fe;
   --step-2-deep: #0369a1;
+  --step-2-glow: rgba(14, 165, 233, 0.18);
   --step-3: #f59e0b;
   --step-3-soft: #fef3c7;
   --step-3-deep: #b45309;
+  --step-3-glow: rgba(245, 158, 11, 0.18);
   --step-4: #10b981;
   --step-4-soft: #d1fae5;
   --step-4-deep: #047857;
+  --step-4-glow: rgba(16, 185, 129, 0.18);
   --step-5: #8b5cf6;
   --step-5-soft: #ede9fe;
   --step-5-deep: #6d28d9;
+  --step-5-glow: rgba(139, 92, 246, 0.18);
   --step-6: #f43f5e;
   --step-6-soft: #ffe4e6;
   --step-6-deep: #be123c;
+  --step-6-glow: rgba(244, 63, 94, 0.18);
   --step-7: #2563eb;
   --step-7-soft: #dbeafe;
   --step-7-deep: #1d4ed8;
+  --step-7-glow: rgba(37, 99, 235, 0.18);
 }
 
 /* ---------- 1. 顶部任务进度条 ---------- */
@@ -3131,16 +3140,17 @@ textarea:focus {
 
 .card[data-step] {
   --step-color: #6366f1;
+  --step-color-glow: var(--step-1-glow);
   position: relative;
 }
 
-.card[data-step="1"] { --step-color: var(--step-1); --step-color-soft: var(--step-1-soft); --step-color-deep: var(--step-1-deep); }
-.card[data-step="2"] { --step-color: var(--step-2); --step-color-soft: var(--step-2-soft); --step-color-deep: var(--step-2-deep); }
-.card[data-step="3"] { --step-color: var(--step-3); --step-color-soft: var(--step-3-soft); --step-color-deep: var(--step-3-deep); }
-.card[data-step="4"] { --step-color: var(--step-4); --step-color-soft: var(--step-4-soft); --step-color-deep: var(--step-4-deep); }
-.card[data-step="5"] { --step-color: var(--step-5); --step-color-soft: var(--step-5-soft); --step-color-deep: var(--step-5-deep); }
-.card[data-step="6"] { --step-color: var(--step-6); --step-color-soft: var(--step-6-soft); --step-color-deep: var(--step-6-deep); }
-.card[data-step="7"] { --step-color: var(--step-7); --step-color-soft: var(--step-7-soft); --step-color-deep: var(--step-7-deep); }
+.card[data-step="1"] { --step-color: var(--step-1); --step-color-soft: var(--step-1-soft); --step-color-deep: var(--step-1-deep); --step-color-glow: var(--step-1-glow); }
+.card[data-step="2"] { --step-color: var(--step-2); --step-color-soft: var(--step-2-soft); --step-color-deep: var(--step-2-deep); --step-color-glow: var(--step-2-glow); }
+.card[data-step="3"] { --step-color: var(--step-3); --step-color-soft: var(--step-3-soft); --step-color-deep: var(--step-3-deep); --step-color-glow: var(--step-3-glow); }
+.card[data-step="4"] { --step-color: var(--step-4); --step-color-soft: var(--step-4-soft); --step-color-deep: var(--step-4-deep); --step-color-glow: var(--step-4-glow); }
+.card[data-step="5"] { --step-color: var(--step-5); --step-color-soft: var(--step-5-soft); --step-color-deep: var(--step-5-deep); --step-color-glow: var(--step-5-glow); }
+.card[data-step="6"] { --step-color: var(--step-6); --step-color-soft: var(--step-6-soft); --step-color-deep: var(--step-6-deep); --step-color-glow: var(--step-6-glow); }
+.card[data-step="7"] { --step-color: var(--step-7); --step-color-soft: var(--step-7-soft); --step-color-deep: var(--step-7-deep); --step-color-glow: var(--step-7-glow); }
 
 /* 顶部彩条采用单色，体现该步骤的"角色色" */
 .card[data-step]::before {
@@ -3191,7 +3201,7 @@ textarea:focus {
 /* 覆盖既有的 h2::before（菌菌主题色绿+蓝条），保持单一指示语义 */
 .card[data-step] h2::before {
   background: var(--step-color) !important;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--step-color) 18%, transparent) !important;
+  box-shadow: 0 0 0 5px var(--step-color-glow) !important;
 }
 
 /* 当前 nav 高亮所在 card 时，顶部彩条变厚一点点 */

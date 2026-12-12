@@ -230,14 +230,13 @@ test("导出工作区数据：下载的 JSON 记录当前进度", async ({ page 
   expect(workspace.analysisVariable).toBe(indexKey);
 });
 
-// 下面两个测试提交时是失败的，修复之前保持失败状态，作为“失败测试 → 定位 → 修复 → 通过”证据链的第一步。
+// 这两个测试最初是作为失败测试提交的（见 docs/case-studies/ 里的案例）。
 //
-// 现象：点“导出 PDF”后没有下载文件，状态栏显示“已打开浏览器打印兜底窗口”；“导出 PNG”提示
-// “Attempting to parse an unsupported color function "color"”。
+// 当时的现象：点“导出 PDF”后没有下载文件，页面退回了浏览器打印兜底；“导出 PNG”提示失败。
 // 根因：海报渲染在第 7 步卡片内部，页面装饰规则 .card[data-step] h2::before 的
 // box-shadow: color-mix(...) 同时命中了海报标题 h2.poster-title::before。浏览器把它计算成
 // color(srgb … / 0.18)，html2canvas 1.4.1 不认识 color()，于是整张海报的截图失败。
-// 12 种排版都复现，海报里只有这一处不兼容的颜色。
+// 修复：把光晕改写成等价的 rgba 颜色变量，页面外观逐像素不变。
 test("导出 PDF 应下载到 PDF 文件", async ({ page }) => {
   await openWeek4(page);
   await generatePoster(page);
@@ -260,20 +259,56 @@ test("导出 PNG 应下载到 PNG 文件", async ({ page }) => {
   await expect(page.locator("#exportStatus")).toContainText(`已导出 PNG：${name}`);
 });
 
-test("导出失败时向用户说明情况，不静默失败（上面已知缺陷下的当前行为）", async ({ page }) => {
-  const problems = collectProblems(page);
+test("海报在 12 种排版下都不含导出库不认识的颜色写法", async ({ page }) => {
+  // html2canvas 1.4.1 只认 rgb / rgba / hsl 和颜色名。页面的 color-mix() 会渗透进海报，
+  // 被浏览器计算成 color()，导出就会整体失败。这里逐个排版检查，防止以后新增样式时再出现。
   await openWeek4(page);
   await generatePoster(page);
-  const status = page.locator("#exportStatus");
+  const layouts = await page.locator("#posterLayoutSelect option").evaluateAll((options) => options.map((o) => o.value));
+  expect(layouts).toHaveLength(12);
 
+  for (const layout of layouts) {
+    await page.selectOption("#posterLayoutSelect", layout);
+    await page.locator("#generatePosterButton").click();
+    await expect(page.locator("#posterCanvas")).toBeVisible({ timeout: 20000 });
+    const offenders = await page.evaluate(() => {
+      const root = document.getElementById("posterCanvas");
+      const unsupported = /\bcolor\(|oklch\(|oklab\(|\blab\(|\blch\(|color-mix\(/;
+      const found = [];
+      const describe = (element) =>
+        element.tagName.toLowerCase() + (element.className ? "." + String(element.className).trim().split(/\s+/).join(".") : "");
+      for (const element of [root, ...root.querySelectorAll("*")]) {
+        for (const pseudo of [null, "::before", "::after"]) {
+          const style = getComputedStyle(element, pseudo);
+          for (let index = 0; index < style.length; index += 1) {
+            const value = style.getPropertyValue(style[index]);
+            if (unsupported.test(value)) found.push(`${describe(element)}${pseudo || ""} {${style[index]}: ${value.slice(0, 40)}}`);
+          }
+        }
+      }
+      return found;
+    });
+    expect(offenders, layout).toEqual([]);
+  }
+});
+
+test("导出库加载不了时，PDF 导出退回浏览器打印窗口并说明原因", async ({ page, context }) => {
+  // 学校内网可能访问不了 jsDelivr。这时海报预览照常可用，PDF 导出走打印兜底，PNG 导出给出提示。
+  await context.route(/^https:\/\/cdn\.jsdelivr\.net\//, (route) => route.abort());
+  await openWeek4(page);
+  await generatePoster(page);
+  expect(await page.evaluate(() => typeof window.html2canvas)).toBe("undefined");
+
+  const popupPromise = page.waitForEvent("popup");
   await page.locator("#exportPdfButton").click();
-  await expect(status).toContainText("已打开浏览器打印兜底窗口", { timeout: 30000 });
+  const popup = await popupPromise;
+  await popup.waitForLoadState();
+  await expect(popup.locator("#printPage .poster-canvas")).toBeVisible();
+  await expect(page.locator("#exportStatus")).toContainText("已打开浏览器打印兜底窗口");
+  await popup.close();
 
   await page.locator("#exportPngButton").click();
-  await expect(status).toContainText("PNG 导出失败", { timeout: 30000 });
-
-  // 失败被页面接住并转成提示，没有变成未捕获的脚本错误
-  expect(problems.local.filter((problem) => problem.startsWith("未捕获的脚本错误"))).toEqual([]);
+  await expect(page.locator("#exportStatus")).toContainText("html2canvas 未加载成功");
 });
 
 test("维护者预览页同样标明合成数据，主流程可用", async ({ page }) => {
