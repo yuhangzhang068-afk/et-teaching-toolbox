@@ -1,16 +1,17 @@
 """教学平台演示的种子数据（全部合成 + 原创短文）。
 
-在 backend 容器里运行（先把 seed 目录和素材拷进容器）：
+在 backend 容器里运行（先把素材和脚本拷进容器）：
 
-    docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml \
-        cp platform-demo/seed backend:/tmp/seed
-    docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml \
-        cp .cache/platform-demo/assets backend:/tmp/demo-assets
-    docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml \
-        cp platform-demo/seed/seed_demo.py backend:/tmp/seed_demo.py
-    docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml \
-        exec -T -e DEMO_USER_PASSWORD=<演示口令> backend bash -lc \
+    DC="docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml"
+    $DC exec -T -u root backend bash -lc "mkdir -p /tmp/demo-assets"
+    for f in .cache/platform-demo/assets/*; do $DC cp "$f" "backend:/tmp/demo-assets/$(basename "$f")"; done
+    $DC cp platform-demo/seed/seed_demo.py backend:/tmp/seed_demo.py
+    $DC exec -T -u root backend bash -lc "chmod a+r /tmp/seed_demo.py"
+    $DC exec -T -e DEMO_USER_PASSWORD=<演示口令> backend bash -lc \
         "cd /home/frappe/frappe-bench && ./env/bin/python /tmp/seed_demo.py"
+
+（逐个文件 cp：目标目录已存在时，`docker compose cp <目录>` 会在里面再套一层目录；
+`docker cp` 也不会自动创建目标目录，所以先 mkdir。）
 
 可重复运行：课程、章节、课时、测验、作业、用户、报名、进度、提交都按自然键
 （标题 / 邮箱 / 作业 + 学员）判断是否已存在，存在就跳过，**不删除任何数据**。
