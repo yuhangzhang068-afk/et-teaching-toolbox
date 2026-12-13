@@ -23,7 +23,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npx http-server . -p ${PORT} -c-1 -s`,
+    // ET_SERVE_DIR=dist 可以让同一套用例跑在构建产物上
+    command: `npx http-server ${process.env.ET_SERVE_DIR || "."} -p ${PORT} -c-1 -s`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

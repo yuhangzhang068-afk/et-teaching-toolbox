@@ -85,8 +85,11 @@ assets/js/modules/week2/week2-render.js        assets/js/modules/week4/week4-lot
 
 **第三方库依赖 CDN。** 见第 1 节。
 
-**没有构建与静态检查。** 资源版本号（`?v=4.4.0`）手工维护；没有 ESLint、
-Prettier，也没有无障碍检查。
+**有了构建，没有静态检查。** `npm run build`（Vite 8.4.2）把六个页面打成一个纯静态的
+`dist/`，资源引用是相对路径，可以放在任意子目录；`dist/` 不入库。资源版本号
+（`?v=4.4.0`）仍是手工维护，产物里由 Vite 的内容哈希取代；没有 ESLint、Prettier，
+也没有无障碍检查。构建产物里没有源码文件，所以 `diagnostics.html` 的"主控制器 schema
+version"和"页面版本号"两项在 `dist/` 上会显示读取失败（源码目录下正常）。
 
 ## 5. 第二阶段计划（尚未开始）
 

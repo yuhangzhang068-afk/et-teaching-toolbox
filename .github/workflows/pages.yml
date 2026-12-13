@@ -1,0 +1,59 @@
+# 《ET创新实验》教学工具箱
+# Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
+#
+# 用 Vite 构建 dist/ 并发布到 GitHub Pages。
+#
+# 只在手动触发时运行（Actions 页面的 "Run workflow"），推送不会自动发布。
+# 要改成推送 main 自动发布，把 on: 里的 workflow_dispatch 换成 push: branches: [main]。
+# 前提：仓库 Settings → Pages → Build and deployment 的 Source 选 "GitHub Actions"。
+# 测试由 ci.yml 负责，这里只做构建与发布。
+
+name: Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时刻只允许一个发布在排队或运行
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 构建静态产物
+        run: npm run build
+      - name: 准备 Pages 环境
+        uses: actions/configure-pages@v6
+      - name: 上传产物
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: 发布
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

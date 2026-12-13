@@ -36,6 +36,7 @@ DEFAULT_ALLOWLIST = os.path.join(SCRIPT_DIR, "privacy_allowlist.txt")
 SKIP_DIRS = {
     ".git",
     "node_modules",
+    "dist",
     "test-results",
     "playwright-report",
     "__pycache__",
