@@ -54,35 +54,34 @@ CDN 不可达时，PDF 导出退回浏览器打印，提交包退回逐文件下
 
 以下都是当前真实状态，不是待办的美化描述。
 
-**控制器过大。** `assets/js/modules/app-controller.js` 有 7167 行，承担路由、
-Week2、Week4、抽签、矩阵、关联分析、海报、导出、草稿和探索助手等几乎全部学生端
-逻辑。它是当前唯一实际运行的学生端控制层。
+**控制器过大。** `assets/js/modules/app-controller.js` 拆分前有 7167 行，现在 6512 行，仍承担
+Week2、Week4、抽签、矩阵、关联分析、海报、导出、草稿和探索助手等几乎全部学生端逻辑；
+路由与首页入口已拆到 `assets/js/modules/landing.js`。它是当前唯一实际运行的学生端控制层。
 
-**19 个模块从未被加载。** `assets/js/` 下共 31 个 JS 模块，从任一页面出发沿
-`import` 链可达的只有 12 个；其余 19 个既不被任何页面加载，也不被测试引用：
+**未加载的模块已清理。** 拆分前 `assets/js/` 下共 31 个 JS 模块，从任一页面出发沿 `import`
+链可达的只有 12 个，其余 19 个既不被任何页面加载、也不被测试引用，都是早期模块化时建立的
+边界文件。其中 5 个在本次拆分里接上了真实实现并被控制器 import：`core/random.js`、
+`core/stats.js`、`core/storage.js`、`modules/week4/week4-data-access.js`、
+`modules/week2/week2-evaluate.js`；另外 14 个（共 125 行）在逐个 `git grep` 确认零代码引用后
+删除：
 
 ```
-assets/js/core/dom.js            assets/js/modules/week4/week4-association.js
-assets/js/core/export.js         assets/js/modules/week4/week4-charts.js
-assets/js/core/random.js         assets/js/modules/week4/week4-controller.js
-assets/js/core/stats.js          assets/js/modules/week4/week4-data-access.js
-assets/js/core/storage.js        assets/js/modules/week4/week4-draft.js
-assets/js/modules/router.js      assets/js/modules/week4/week4-gel.js
-assets/js/modules/week2/week2-controller.js   assets/js/modules/week4/week4-lottery.js
-assets/js/modules/week2/week2-evaluate.js     assets/js/modules/week4/week4-poster.js
-assets/js/modules/week2/week2-export.js       assets/js/modules/week4/week4-raw-data.js
-assets/js/modules/week2/week2-render.js
+assets/js/core/dom.js                          assets/js/modules/week4/week4-association.js
+assets/js/core/export.js                       assets/js/modules/week4/week4-charts.js
+assets/js/modules/router.js                    assets/js/modules/week4/week4-controller.js
+assets/js/modules/week2/week2-controller.js    assets/js/modules/week4/week4-draft.js
+assets/js/modules/week2/week2-export.js        assets/js/modules/week4/week4-gel.js
+assets/js/modules/week2/week2-render.js        assets/js/modules/week4/week4-lottery.js
+                                               assets/js/modules/week4/week4-poster.js
+                                               assets/js/modules/week4/week4-raw-data.js
 ```
 
-它们是早期模块化时建立的边界文件，属于死代码。仓库里的文档和变更记录提到过它们，
-但没有任何代码引用。
+`README_CHANGELOG.md` 与 `docs/test-reports/` 里仍提到这些文件，那是当时的记录，不代表文件还在。
 
-**统计逻辑有两份实现。** 一份在控制器内（实际运行），一份在未加载的
-`assets/js/core/stats.js`。交接记录称两者已知差异只有 `median`；这一点本次未核验。
-合并前必须有特征测试证明页面显示的数值不变。
-`stats.js` 的 `formatPValue` 原本是 `p.toFixed(3)`，会把 0.0496 显示成 0.050，
-与图例“* 表示 P < 0.05”对不上；现已与控制器里已修复的版本逐值一致，
-特征测试见 `tests/unit/stats-format-pvalue.test.js`。
+**统计逻辑已合并为一份。** 拆分前控制器内有一份（实际运行）、未加载的
+`assets/js/core/stats.js` 里有一份；现在只有 `core/stats.js` 一份，控制器改为 import。
+交接记录称两份的已知差异只有 `median`（core 版多一个空数组保护，对空数组同样返回 NaN），
+其余逐字相同。特征测试见 `tests/unit/format-pvalue.test.js` 与 `tests/unit/stats-2x2.test.js`。
 
 **第三方库依赖 CDN。** 见第 1 节。
 
@@ -93,8 +92,9 @@ Prettier，也没有无障碍检查。
 
 顺序与取舍如下，均需作者批准后才动工：
 
-1. **A 架构（排最前）**：拆分 `app-controller.js`、清理 19 个未加载文件、引入
-   Vite，产物保持纯静态。无论平台选哪条路线，海报与引物都要先成为独立模块。
+1. **A 架构（排最前）**：拆分 `app-controller.js`（已拆出 6 个模块，7167 → 6512 行）、清理
+   未加载文件（已删 14 个）、引入 Vite（未做），产物保持纯静态。无论平台选哪条路线，
+   海报与引物都要先成为独立模块。
 2. **B 美化与 i18n**：暂缓，等平台选型确定后再做，因为平台界面会接管大部分视觉。
 3. **C 功能**：图表库与统计库（必须与现有参考值逐项一致）、GitHub Pages 演示、
    中英文切换。
@@ -113,23 +113,14 @@ Prettier，也没有无障碍检查。
 
 ## 7. 已知问题（只记录，不改行为）
 
-**路由有两种写法，可观察行为不一致。**
+**路由只剩一种写法。** 拆分前 `assets/js/modules/router.js`（从未被任何文件 `import`）与控制器
+各有一套“当前是哪个视图”的写法，对浏览器历史和 `hashchange` 的处理不一致；`router.js` 已在
+清理未加载文件时删除，现在只有 `assets/js/modules/landing.js` 这一套：
 
-`assets/js/modules/router.js` 与 `assets/js/modules/landing.js` 都管"当前
-是哪个视图"，但写法不同（`landing.js` 里的这部分原来在控制器 `app-controller.js` 里，E8 拆分时搬出）：
+- 切换视图用 `window.history.replaceState(null, "", nextUrl)`，不新增浏览器历史记录；
+- `hashchange` 由 `initCourseShell()` 监听，地址栏变化会切到对应视图。
 
-| | `router.js` 的 `setRoute()` | `landing.js` 的 `setActiveCoursePage()` |
-| --- | --- | --- |
-| 写法 | `window.location.hash = …` | `window.history.replaceState(null, "", nextUrl)` |
-| 浏览器历史 | **新增一条记录** | 不新增 |
-| `hashchange` 事件 | 会触发 | 不触发 |
+e2e 用例 `tests/e2e/routing.spec.js` 的“应用内切换视图不新增浏览器历史记录”锁定的是这套行为。
 
-`landing.js` 在 `initCourseShell()` 里还内联了两处 `window.location.hash.replace("#", "")`，
-与 `router.js` 的 `getRouteFromHash()` 是同一段逻辑的两次实现；`router.js` 目前没有被
-任何文件 `import`（属于第 4 节列出的未加载模块）。
-
-e2e 用例 `tests/e2e/routing.spec.js` 的“应用内切换视图不新增浏览器历史记录”锁定的是
-`landing.js` 这条路径的行为。若将来改用 `router.js` 的写法，同一次切换会多出一条历史记录，
-按浏览器的后退键会先退回上一个视图而不是离开页面。
-
-本次只记录，不改行为。
+`initCourseShell()` 里还有两处 `window.location.hash.replace("#", "")` 的内联写法（`hashchange`
+监听与首屏路由各一处），是同一段逻辑的两次实现，将来可以合并成一个函数。本次只记录，不改行为。
