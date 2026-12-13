@@ -11,6 +11,21 @@ All data shipped in this repository is **synthetic**. No real student data is in
 
 **Live demo:** <https://yuhangzhang068-afk.github.io/et-teaching-toolbox/> (the static tools, built with Vite and deployed by the `Pages` workflow; synthetic data only).
 
+<table>
+  <tr>
+    <td width="33%"><a href="https://yuhangzhang068-afk.github.io/et-teaching-toolbox/"><img src="docs/images/hero/landing.png" alt="Course toolbox landing page"></a></td>
+    <td width="33%"><a href="docs/demo/PLATFORM_DEMO.md"><img src="docs/images/hero/platform-course.png" alt="Course page in the Frappe LMS platform demo"></a></td>
+    <td width="33%"><a href="docs/images/poster-preview.png"><img src="docs/images/hero/poster.png" alt="Generated oral-microbiome poster"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Toolbox landing page (live demo)</sub></td>
+    <td align="center"><sub>Course page in the platform demo</sub></td>
+    <td align="center"><sub>Poster generated from synthetic data</sub></td>
+  </tr>
+</table>
+
+**Stack:** HTML · CSS · native ES modules · Vite 8 (build) · Node test runner + Playwright (65 unit tests, 36 end-to-end tests) · html2canvas / jsPDF / JSZip (export) · Frappe LMS v16.7.0 in Docker (platform demo) · GitHub Pages (deployment).
+
 ---
 
 ## Platform demo (教学平台演示)
