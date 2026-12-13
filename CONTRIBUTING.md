@@ -49,6 +49,7 @@ npm start          # http://127.0.0.1:5500
 | `npm run test:python` | Python tests (needs `openpyxl`) |
 | `npm run privacy` | Personal-data scan — **must pass before every commit** |
 | `npm run data:check` | Generated files match their generators |
+| `npm run clean` | Removes `.cache/`, `test-results/` and `playwright-report/`; it refuses to delete a directory that contains tracked files |
 | `npm test` | `lint` + `test:unit` + `test:e2e` |
 
 Report honestly: if you did not run something, say so. "Not verified" is a valid

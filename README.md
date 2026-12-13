@@ -97,6 +97,7 @@ current technical debt.
 | `npm run privacy` | Scans the repository for anything that looks like personal data |
 | `npm run data:check` | Verifies the committed generated files match the generators |
 | `npm run screenshots` | Regenerates `docs/images/` from the synthetic data |
+| `npm run clean` | Removes `.cache/`, `test-results/` and `playwright-report/` (never `node_modules` or tracked files) |
 | `npm test` | `lint` + `test:unit` + `test:e2e` |
 
 The end-to-end tests and the screenshot script need a test browser first:
@@ -157,6 +158,8 @@ HTML、CSS 和原生 ES 模块。
 - **测试**：`npm test`（语法检查、单元测试、端到端测试）。端到端测试和截图脚本需要
   先执行 `npm run browser:install`。
 - **截图**：`npm run screenshots` 用合成数据重新生成 `docs/images/` 里的 7 张图。
+- **清理**：`npm run clean` 删除 `.cache/`、`test-results/`、`playwright-report/`，
+  不会动 `node_modules` 和受版本控制的文件。
 - **提交前**：必须先通过 `npm run privacy` 去敏扫描。
 - **持续集成**：`.github/workflows/ci.yml` 已提交，线上运行情况待推送后验证。
 - **许可证**：MIT，版权人 Zhang Yuhang (张宇航)。
