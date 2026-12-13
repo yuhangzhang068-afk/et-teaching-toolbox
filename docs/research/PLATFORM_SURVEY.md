@@ -162,7 +162,8 @@
 - 工作量（粗估）：把 Week2 与海报工具改成 Frappe 的 DocType + 前端页面（Vue + frappe-ui），并对接作业与测验。
   估计是"重写"而不是"移植"。
 - 风险：**AGPL-3.0 会传染**——我们的模块只要和 Frappe LMS 的代码一起分发/对外提供服务，
-  就要以 AGPL 发布；作者要保留 MIT 就不成立。
+  就要以 AGPL 发布；作者要保留 MIT 就不成立。（实查：AGPL 的是 LMS 应用本身；它依赖的
+  Frappe Framework 在 2026-12-13 的 `develop` 分支上是 MIT，`pyproject.toml` 写 `license = "MIT"`。）
 - 与现有代码的关系：现有纯静态站与 12 种海报排版、导出回归测试全部要重做。
 - 托管与隐私：演示必须连同 LMS 一起跑；对外托管会触发 AGPL 的网络条款。
 
