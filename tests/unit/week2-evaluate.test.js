@@ -4,35 +4,27 @@
  *
  * Week2 四项判定（靶向性、产物长度、靶点逻辑、理化参数）的单元测试。
  *
- * 判定逻辑在 app-controller.js 里，和页面绑定在一起，所以这里沿用 format-pvalue.test.js
- * 的做法：把需要的函数从源码里取出来，用真实阈值和真实案例数据求值。
+ * 判定逻辑在 assets/js/modules/week2/week2-evaluate.js。E8 拆分之前它在 app-controller.js
+ * 里、和页面绑定在一起，当时用"把函数从源码里取出来"的办法测；搬走之后直接 import。
  * 阈值来自 assets/js/data/week2-data.js 的 thresholds，不在测试里另写一份。
  *
  * 只覆盖典型值和每个阈值的边界，不穷举。
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { WEEK2_DATA } from "../../assets/js/data/week2-data.js";
-
-const controllerSource = readFileSync(new URL("../../assets/js/modules/app-controller.js", import.meta.url), "utf8");
-
-function extractFunction(name) {
-  const match = new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, "m").exec(controllerSource);
-  assert.ok(match, `app-controller.js 里找不到函数 ${name}`);
-  return match[0];
-}
-
-const { evaluateWeek2PairInput } = new Function(
-  "WEEK2_DATA",
-  `${extractFunction("createEmptyWeek2PairInput")}
-   ${extractFunction("normalizeWeek2PairInput")}
-   ${extractFunction("formatWeek2Decimal")}
-   ${extractFunction("evaluateWeek2PairInput")}
-   return { evaluateWeek2PairInput };`
-)(WEEK2_DATA);
+import {
+  calculateWeek2TmDelta,
+  evaluateWeek2PairInput,
+  formatWeek2ExportDiff,
+  formatWeek2Number,
+  formatWeek2PrimerParams,
+  formatWeek2ProductLengthDiff,
+  hasMeaningfulWeek2PairInput,
+  isWeek2PairInputComplete,
+} from "../../assets/js/modules/week2/week2-evaluate.js";
 
 const pairById = (id) => WEEK2_DATA.pairs.find((pair) => pair.id === id);
 const PAIR_A = pairById("Pair A"); // 有预期长度（103 bp），没有 PCR Template
@@ -179,4 +171,101 @@ test("多项同时不合格时，失败清单逐项列出", () => {
     ["产物长度", "理化参数"]
   );
   assert.equal(result.systemHints.length, 2);
+});
+
+/* ---------------------------------------------------------------------------
+ * 下面是 E8 拆分时补的特征测试：搬进 week2-evaluate.js 的输入规范化与展示格式化函数。
+ * 期望值是拆分前用 app-controller.js 里的同一份实现跑出来的（函数体逐字未改）。
+ * ------------------------------------------------------------------------- */
+
+const COMPLETE_STUDENT = {
+  targeting: "合格",
+  productLength: "合格",
+  targetLogic: "不考察",
+  primerParams: "合格",
+  overall: "适合",
+  rationale: "理由",
+};
+
+function makeCompleteInput(overrides = {}) {
+  return {
+    hit: "yes",
+    productLength: 103,
+    location: "",
+    forwardParams: { ...GOOD_PARAMS },
+    reverseParams: { ...GOOD_PARAMS },
+    studentJudgement: { ...COMPLETE_STUDENT },
+    ...overrides,
+  };
+}
+
+test("hasMeaningfulWeek2PairInput：任何一项填了就算有内容，全空则不算", () => {
+  assert.equal(hasMeaningfulWeek2PairInput({}), false);
+  assert.equal(hasMeaningfulWeek2PairInput({ forwardParams: { length: null } }), false);
+  assert.equal(hasMeaningfulWeek2PairInput({ hit: "yes" }), true);
+  assert.equal(hasMeaningfulWeek2PairInput({ location: "inTarget" }), true);
+  assert.equal(hasMeaningfulWeek2PairInput({ productLength: 100 }), true);
+  assert.equal(hasMeaningfulWeek2PairInput({ forwardParams: { length: 20 } }), true);
+  assert.equal(hasMeaningfulWeek2PairInput({ studentJudgement: { rationale: "x" } }), true);
+});
+
+test("isWeek2PairInputComplete：无 PCR Template 时靶点逻辑必须选“不考察”，有 Template 时必须选落位", () => {
+  const noTemplate = {};
+  const withTemplate = { template: "x" };
+
+  assert.equal(isWeek2PairInputComplete(makeCompleteInput(), noTemplate), true);
+  // 有 Template：没选落位就不算完成
+  assert.equal(isWeek2PairInputComplete(makeCompleteInput(), withTemplate), false);
+  assert.equal(
+    isWeek2PairInputComplete(
+      makeCompleteInput({ location: "inTarget", studentJudgement: { ...COMPLETE_STUDENT, targetLogic: "合格" } }),
+      withTemplate
+    ),
+    true
+  );
+
+  // 少一项就不算完成
+  assert.equal(
+    isWeek2PairInputComplete(makeCompleteInput({ studentJudgement: { ...COMPLETE_STUDENT, rationale: "  " } }), noTemplate),
+    false
+  );
+  assert.equal(
+    isWeek2PairInputComplete(makeCompleteInput({ forwardParams: { ...GOOD_PARAMS, gc: null } }), noTemplate),
+    false
+  );
+  // 未命中时不需要填产物长度
+  assert.equal(isWeek2PairInputComplete(makeCompleteInput({ hit: "no", productLength: null }), noTemplate), true);
+});
+
+test("formatWeek2Number / formatWeek2PrimerParams：没填的显示“未填写”", () => {
+  assert.equal(formatWeek2Number(60, "℃"), "60 ℃");
+  assert.equal(formatWeek2Number(50, ""), "50");
+  assert.equal(formatWeek2Number(null, "℃"), "未填写");
+
+  assert.equal(
+    formatWeek2PrimerParams({ ...GOOD_PARAMS }),
+    "长度 20 nt；Tm 60 ℃；GC 50 %；Self 4；Self 3′ 2"
+  );
+  assert.equal(
+    formatWeek2PrimerParams(null),
+    "长度 未填写；Tm 未填写；GC 未填写；Self 未填写；Self 3′ 未填写"
+  );
+});
+
+test("calculateWeek2TmDelta：正反引物 Tm 都有值才给差值", () => {
+  assert.equal(calculateWeek2TmDelta({ forwardParams: { tm: 60 }, reverseParams: { tm: 55 } }), 5);
+  assert.equal(calculateWeek2TmDelta({ forwardParams: { tm: 55 }, reverseParams: { tm: 60 } }), 5);
+  assert.equal(calculateWeek2TmDelta({ forwardParams: { tm: 60 }, reverseParams: {} }), null);
+});
+
+test("formatWeek2ProductLengthDiff / formatWeek2ExportDiff：不预设、已算、未算三种写法", () => {
+  assert.equal(formatWeek2ProductLengthDiff({ lengthDiffPercent: 10 }, { expectedProductLength: 103 }), "10%");
+  assert.equal(formatWeek2ProductLengthDiff({ lengthDiffPercent: 12.34 }, { expectedProductLength: 103 }), "12.3%");
+  assert.equal(formatWeek2ProductLengthDiff({ lengthDiffPercent: null }, { expectedProductLength: 103 }), "未计算");
+  assert.equal(formatWeek2ProductLengthDiff({ lengthDiffPercent: 10 }, {}), "不预设");
+
+  assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: 10 }), "10%");
+  assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: 12.34 }), "12.3%");
+  assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: null, expectedProductLength: 103 }), "未计算");
+  assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: null }), "不预设");
 });
