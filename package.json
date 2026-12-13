@@ -17,7 +17,8 @@
     "test:python": "python3 -m unittest discover -s tests/python -p \"test_*.py\"",
     "browser:install": "node scripts/e2e.mjs install chromium --only-shell",
     "privacy": "python3 scripts/check_no_personal_data.py --root .",
-    "data:check": "python3 scripts/generate_synthetic_week4.py --check && python3 scripts/generate_admin_demo_data.py --check"
+    "data:check": "python3 scripts/generate_synthetic_week4.py --check && python3 scripts/generate_admin_demo_data.py --check",
+    "screenshots": "node scripts/take_screenshots.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
