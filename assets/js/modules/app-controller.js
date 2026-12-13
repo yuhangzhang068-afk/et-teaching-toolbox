@@ -3045,15 +3045,38 @@ function getPosterMatrixOrNull() {
     : null;
 }
 
+// 海报胶图区：深色凝胶底 + 淡白泳道条纹（Gemini 评审 ET-1）。
+// 只改展示样式：上传的图片、0/1 矩阵和判读逻辑都不变。泳道用独立的 span 画，
+// 因为 html2canvas 1.4.1 不认识 repeating-linear-gradient，导出的 PDF/PNG 会丢条纹。
+const POSTER_GEL_LANE_COUNT = 8;
+const POSTER_GEL_LANE_WIDTH = 7;
+
+function renderPosterGelLanes() {
+  const step = 100 / POSTER_GEL_LANE_COUNT;
+  return Array.from({ length: POSTER_GEL_LANE_COUNT }, (_, index) => {
+    const left = ((index + 0.5) * step - POSTER_GEL_LANE_WIDTH / 2).toFixed(2);
+    return `<span class="poster-gel-lane" style="left:${left}%"></span>`;
+  }).join("");
+}
+
 function renderPosterGelImage() {
+  const lanes = renderPosterGelLanes();
   if (!uploadedGelImageDataUrl) {
     return `
-      <div class="poster-placeholder poster-gel-placeholder">
-        尚未上传胶图。海报最终版建议上传本组 PNG/JPG 胶图。
+      <div class="poster-gel-frame">
+        ${lanes}
+        <div class="poster-placeholder poster-gel-placeholder">
+          尚未上传胶图。海报最终版建议上传本组 PNG/JPG 胶图。
+        </div>
       </div>
     `;
   }
-  return `<img class="poster-gel-image" src="${uploadedGelImageDataUrl}" alt="本组上传胶图" />`;
+  return `
+    <div class="poster-gel-frame">
+      ${lanes}
+      <img class="poster-gel-image" src="${uploadedGelImageDataUrl}" alt="本组上传胶图" />
+    </div>
+  `;
 }
 
 function getPosterMatrixShortName(key) {
@@ -3159,7 +3182,8 @@ function renderPosterMiniBar(questionKey, myScore) {
       ${[0, 1, 2, 3, 4]
         .map((score) => {
           const isMine = hasPersonalMarker && score === Number(myScore);
-          const label = truncateText(getQuestionScoreLabel(questionKey, score, true), 10);
+          // 标签不再截断，改为在 CSS 里允许换行（Gemini 评审 ET-2）；title 里仍保留完整文案。
+          const label = getQuestionScoreLabel(questionKey, score, true);
           return `
             <div class="poster-mini-row">
               <span title="${escapeHtml(getQuestionScoreLabel(questionKey, score))}">${escapeHtml(label)}</span>
@@ -3330,6 +3354,9 @@ function renderPosterAssociationVisual(variableKey) {
       <div class="poster-association-rule">
         分组规则：${escapeHtml(first.groupingNote)}
       </div>
+      <div class="poster-association-legend">
+        蓝：高评分组阳性；橙：低评分组阳性；* 表示 P&lt;0.05。
+      </div>
       <div class="poster-association-visual">
         ${results
           .map((item) => {
@@ -3352,9 +3379,6 @@ function renderPosterAssociationVisual(variableKey) {
             `;
           })
           .join("")}
-      </div>
-      <div class="poster-association-legend">
-        蓝：高评分组阳性；橙：低评分组阳性；* 表示 P&lt;0.05。
       </div>
       <div class="poster-association-legend">
         ${getAssociationMethodNote()}
@@ -3674,7 +3698,7 @@ function exportPosterToPdfByPrintFallback() {
       border-left-width: 3px !important;
     }
 
-    .poster-gel-image {
+    .poster-gel-frame .poster-gel-image {
       max-height: 190px !important;
     }
 
