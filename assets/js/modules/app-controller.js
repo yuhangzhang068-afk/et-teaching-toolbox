@@ -115,7 +115,8 @@ let lockedPosterVariableKey = null;
 let currentLotteryCinematicState = null;
 let lotteryCinematicTimers = [];
 let lotteryRevealedForCurrentGroup = false;
-let isJunjunGuideCollapsed = false;
+// 菌菌助手默认折叠成一个胶囊按钮（Gemini 评审 平台-4），点一下才展开。
+let isJunjunGuideCollapsed = true;
 let posterPreviewDebounceTimer = null;
 const week4StatsCache = {
   questionCounts: new Map(),
@@ -537,7 +538,14 @@ function setJunjunGuideCollapsed(collapsed) {
   if (!junjunGuideDock || !junjunGuideToggle) return;
   isJunjunGuideCollapsed = !!collapsed;
   junjunGuideDock.classList.toggle("is-collapsed", isJunjunGuideCollapsed);
-  junjunGuideToggle.textContent = isJunjunGuideCollapsed ? "展开菌菌" : "收起菌菌";
+  // 按钮里现在有头像和文字两个 span，文字只改 label，别把头像冲掉。
+  const label = isJunjunGuideCollapsed ? "展开菌菌" : "收起菌菌";
+  const labelEl = junjunGuideToggle.querySelector(".junjun-toggle-label");
+  if (labelEl) {
+    labelEl.textContent = label;
+  } else {
+    junjunGuideToggle.textContent = label;
+  }
   junjunGuideToggle.setAttribute("aria-expanded", String(!isJunjunGuideCollapsed));
 }
 
@@ -5803,6 +5811,13 @@ function renderWeek2JudgePanel(evaluation) {
   `;
 }
 
+// 身份信息没填时用弱化样式显示"未填写"（Gemini 评审 ET-5）；有值就照常显示。
+function renderWeek2IdentityValue(value) {
+  return value
+    ? `<strong>${escapeHtml(value)}</strong>`
+    : `<strong class="is-empty">未填写</strong>`;
+}
+
 function renderWeek2ResultCard(input, evaluation) {
   const resultCard = week2El("week2ResultCard");
   if (!resultCard) return;
@@ -5841,9 +5856,9 @@ function renderWeek2ResultCard(input, evaluation) {
     </div>
 
     <div class="result-summary-grid">
-      <div><span>匿名编码</span><strong>${escapeHtml(week2Workspace.anonymousCode || "未填写")}</strong></div>
-      <div><span>组号</span><strong>${escapeHtml(week2Workspace.groupNumber || "未填写")}</strong></div>
-      <div><span>组内序号</span><strong>${escapeHtml(week2Workspace.memberRank || "未填写")}</strong></div>
+      <div><span>匿名编码</span>${renderWeek2IdentityValue(week2Workspace.anonymousCode)}</div>
+      <div><span>组号</span>${renderWeek2IdentityValue(week2Workspace.groupNumber)}</div>
+      <div><span>组内序号</span>${renderWeek2IdentityValue(week2Workspace.memberRank)}</div>
       <div><span>是否命中</span><strong>${escapeHtml(hitText)}</strong></div>
       <div><span>实际产物长度</span><strong>${escapeHtml(lengthText)}</strong></div>
       <div><span>与预期长度差异</span><strong>${escapeHtml(diffText)}</strong></div>
@@ -5864,7 +5879,7 @@ function renderWeek2ResultCard(input, evaluation) {
       <strong>系统提示</strong>
       <p>${escapeHtml(evaluation.systemHints.join("；"))}</p>
       <strong>一句话依据</strong>
-      <p>${escapeHtml(student.rationale || "未填写")}</p>
+      <p${student.rationale ? "" : ' class="is-empty"'}>${escapeHtml(student.rationale || "未填写")}</p>
     </div>
   `;
 }

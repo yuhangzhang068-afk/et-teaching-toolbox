@@ -22,8 +22,9 @@
   <div id="landingPage" class="app-page landing-page">
     <header class="site-header landing-header">
       <div>
-        <p class="eyebrow">《ET创新实验》 · 教学工具箱</p>
+        <p class="eyebrow">《ET创新实验》 · 教学工具箱 <span class="hero-tag">纯前端 · 零后端</span></p>
         <h1>《ET创新实验》教学工具箱</h1>
+        <p class="hero-subtitle">纯静态、零后端、合成数据 · 引物验证 + 菌群海报</p>
         <p class="subtitle">请选择本次课堂任务</p>
       </div>
     </header>
@@ -709,8 +710,11 @@
   </div>
 
 
-  <div id="junjunGuideDock" class="junjun-guide-dock" aria-live="polite">
-    <button id="junjunGuideToggle" class="junjun-guide-toggle" type="button" aria-expanded="true">收起菌菌</button>
+  <div id="junjunGuideDock" class="junjun-guide-dock is-collapsed" aria-live="polite">
+    <button id="junjunGuideToggle" class="junjun-guide-toggle" type="button" aria-expanded="false">
+      <span class="junjun-toggle-avatar" aria-hidden="true"></span>
+      <span class="junjun-toggle-label">展开菌菌</span>
+    </button>
     <div class="junjun-guide-card">
       <div class="junjun-guide-head">
         <div class="junjun-mascot junjun-mascot-mini" aria-hidden="true">

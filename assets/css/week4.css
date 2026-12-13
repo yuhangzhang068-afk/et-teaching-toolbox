@@ -948,3 +948,22 @@ textarea:focus {
   line-height: 1.7;
 }
 
+
+/* ============================================================================
+ *  视觉评审打磨（Gemini 2026-12-14：ET-4）
+ *  抽签页底部"当前选择"卡片改成与抽签舞台等宽，标签在左、指标在右。
+ * ============================================================================ */
+
+.assignment-item.active {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.assignment-item.active .assignment-index {
+  margin-top: 0;
+  text-align: right;
+}

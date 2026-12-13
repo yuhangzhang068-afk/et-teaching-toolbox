@@ -968,3 +968,19 @@
     padding: 5px 4px;
   }
 }
+
+/* ============================================================================
+ *  视觉评审打磨（Gemini 2026-12-14：ET-5）
+ *  Pair 摘要表加斑马纹；"未填写"弱化。评审给的是 tbody tr:nth-child(even)，
+ *  实际结构是 .result-table-row 的 div 行，这里按同样的奇偶规则处理。
+ * ============================================================================ */
+
+.result-table .result-table-row:nth-child(even) {
+  background: #f8fafc;
+}
+
+.result-summary-grid strong.is-empty,
+.result-conclusion p.is-empty {
+  color: #94a3b8;
+  font-weight: 400;
+}

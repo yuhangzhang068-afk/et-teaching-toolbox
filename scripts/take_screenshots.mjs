@@ -116,8 +116,10 @@ try {
   await page.selectOption("#classSelect", "示例班C");
   await page.selectOption("#groupSelect", "1");
   await drawLottery(page);
-  // 菌菌助手是固定在右下角的面板，展开时会盖住下面的卡片；截图前先收起。
-  await page.click("#junjunGuideToggle");
+  // 菌菌助手默认折叠成胶囊按钮，不会盖住下面的卡片；万一它被展开，截图前先收起。
+  if (await page.locator("#junjunGuideDock:not(.is-collapsed)").count()) {
+    await page.click("#junjunGuideToggle");
+  }
   await page.waitForTimeout(600);
   await saveBand(page, "week4-lottery.png", "#stepCard3", "#stepCard3");
 

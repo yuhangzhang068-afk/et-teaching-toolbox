@@ -3669,3 +3669,84 @@ textarea:focus {
 }
 
 /* ============================================================================
+
+/* ============================================================================
+ *  视觉评审打磨（Gemini 2026-12-14：ET-6 与 平台-4）
+ *  1. 首页补一句项目定位和一个"纯前端 · 零后端"小标签，卡片顶部条改成与主按钮一致的单色；
+ *  2. 菌菌助手默认折叠成胶囊按钮，头像用完整圆形图标。
+ *  新增颜色只用 hex / rgba。
+ * ============================================================================ */
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.hero-subtitle {
+  margin: 12px 0 0;
+  max-width: 880px;
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* layout.css 在 components.css 之后加载，这里加一层 .landing-page 提高特异性 */
+.landing-page .toolbox-card::before {
+  background: #2563eb;
+}
+
+/* ---------- 菌菌助手：胶囊按钮 + 完整圆形头像 ---------- */
+
+.junjun-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  /* 后面有一条 .junjun-guide-toggle, .junjun-guide-card { border-radius: 8px }，这里恢复成胶囊 */
+  border-radius: 999px;
+}
+
+.junjun-toggle-avatar {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff4d6 0%, #ffe7b8 45%, #ffcca5 100%);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+/* 两只眼睛：第二个用 box-shadow 复制出来，整个图标都在圆内，不会被裁切 */
+.junjun-toggle-avatar::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 5px;
+  width: 3px;
+  height: 5px;
+  border-radius: 999px;
+  background: #0f172a;
+  box-shadow: 7px 0 0 #0f172a;
+}
+
+.junjun-toggle-avatar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 8px;
+  height: 4px;
+  margin-left: -4px;
+  border-bottom: 2px solid #c2410c;
+  border-radius: 0 0 8px 8px;
+}
