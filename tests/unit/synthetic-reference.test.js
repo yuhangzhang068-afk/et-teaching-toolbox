@@ -15,6 +15,8 @@ import test from "node:test";
 
 import { WEEK4_DATA as DATA } from "../../assets/js/data/week4-data.js";
 import { computeIndex } from "../../assets/js/modules/admin/admin-calculator.js";
+// E8 拆分：三个种子化随机函数已搬进 core/random.js，控制器改为 import。
+import { hashStringToInt, seededRandom, seededShuffle } from "../../assets/js/core/random.js";
 
 const reference = JSON.parse(
   readFileSync(new URL("../fixtures/synthetic-association-reference.json", import.meta.url), "utf8")
@@ -22,10 +24,8 @@ const reference = JSON.parse(
 const controllerSource = readFileSync(new URL("../../assets/js/modules/app-controller.js", import.meta.url), "utf8");
 
 // 这些函数之间的依赖关系在控制器里是封闭的，只需替换掉读写页面状态的三处。
+// 种子化随机三件在 core/random.js 里，由调用处传入。
 const FUNCTION_NAMES = [
-  "hashStringToInt",
-  "seededRandom",
-  "seededShuffle",
   "median",
   "logFactorial",
   "logCombination",
@@ -62,7 +62,13 @@ function loadControllerStats(samples) {
     function getQuestionOptionText() { return ""; }
     return { analyzeVariableGelAssociation, splitSamplesByVariable, fisherExactTwoSided, chiSquareTest2x2, median };
   `;
-  return new Function("DATA", "samples", source)(DATA, samples);
+  return new Function("DATA", "samples", "hashStringToInt", "seededRandom", "seededShuffle", source)(
+    DATA,
+    samples,
+    hashStringToInt,
+    seededRandom,
+    seededShuffle
+  );
 }
 
 // 页面合并各班样本的顺序：按 availableClasses 依次取出

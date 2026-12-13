@@ -9,6 +9,8 @@
  *  说明：维护变更记录请见同目录的 README_CHANGELOG.md，不要写进页面正文。
  * ============================================================================ */
 
+import { hashStringToInt, seededRandom, seededShuffle } from "../core/random.js";
+
 const DATA = window.ET_WEEK4_DATA;
 
 const dataCheckPanel = document.getElementById("dataCheckPanel");
@@ -1338,38 +1340,8 @@ async function runDataChecks() {
 }
 
 /* ============================================================================
- *  种子化随机抽签
+ *  种子化随机抽签（hashStringToInt / seededRandom / seededShuffle 在 ../core/random.js）
  * ============================================================================ */
-
-function hashStringToInt(str) {
-  let hash = 2166136261;
-  for (let i = 0; i < str.length; i += 1) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-function seededRandom(seedInt) {
-  let value = seedInt >>> 0;
-  return function random() {
-    value += 0x6d2b79f5;
-    let t = value;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function seededShuffle(array, seedText) {
-  const copied = [...array];
-  const random = seededRandom(hashStringToInt(seedText));
-  for (let i = copied.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    [copied[i], copied[j]] = [copied[j], copied[i]];
-  }
-  return copied;
-}
 
 function getIndexAssignment() {
   const groupIds = Object.keys(DATA.groups).sort((a, b) => Number(a) - Number(b));

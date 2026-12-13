@@ -32,6 +32,11 @@ student_id_like | ^4294967296$ | 2 的 32 次方
 student_id_like | ^4294967295$ | 32 位无符号整数上限（2 的 32 次方减 1）
 student_id_like | ^20261260$ | 合成数据生成器选中的随机种子，出现在 week4-data.js 的注释和测试参考值里；种子变了要同步改这一行
 
+# 种子化随机特征测试里 hashStringToInt 的期望输出（FNV-1a，纯计算结果，不是学号）
+student_id_like | ^3581333877$ | hashStringToInt("ET-WEEK4-示例班A-20260427-v1") 的输出，tests/unit/random.test.js
+student_id_like | ^1192914684$ | hashStringToInt("et") 的输出，tests/unit/random.test.js
+student_id_like | ^879268588$ | hashStringToInt("第 1 组") 的输出，tests/unit/random.test.js
+
 # 历史文档里的组号记法 G1–G9
 code_upper_short | ^G[1-9]$ | 组号记法
 
