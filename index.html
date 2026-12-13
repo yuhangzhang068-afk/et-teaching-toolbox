@@ -794,11 +794,13 @@
   </footer>
   </div>
 
-  <!-- 第三方库：用于一键 PDF/PNG 导出。若 CDN 加载失败，PDF 按钮会自动改用浏览器打印兜底。 -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <!-- JSZip：用于学生提交包打包导出。若 CDN 加载失败，提交包将改为逐文件下载兜底。 -->
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- 第三方库：用于一键 PDF/PNG 导出。自托管在 assets/vendor/，带 SRI 校验。
+       若文件加载失败，PDF 按钮会自动改用浏览器打印兜底。 -->
+  <script src="./assets/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"></script>
+  <script src="./assets/vendor/jspdf-2.5.1.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"></script>
+  <!-- JSZip：用于学生提交包打包导出。自托管在 assets/vendor/，带 SRI 校验。
+       若文件加载失败，提交包将改为逐文件下载兜底。 -->
+  <script src="./assets/vendor/jszip-3.10.1.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"></script>
 
   <script type="module" src="./assets/js/main.js?v=4.4.0"></script>
 </body>

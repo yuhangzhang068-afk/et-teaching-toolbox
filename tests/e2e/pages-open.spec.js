@@ -29,10 +29,11 @@ for (const { path, heading } of PAGES) {
     await expect(page.locator("h1").filter({ hasText: heading }).first()).toBeVisible();
     expect(problems.local, problems.local.join("\n")).toEqual([]);
 
-    // 导出库来自 jsDelivr。离线时会加载失败，记录在测试输出里，但不让冒烟测试失败。
+    // 导出库已自托管在 assets/vendor/，正常情况下这里应该是空的；
+    // 只有 admin.html 的 SheetJS 仍走 CDN（按已定决定不动）。站外失败只记录，不让冒烟测试失败。
     test.info().annotations.push({
       type: "站外资源",
-      description: problems.remote.length ? problems.remote.join("\n") : "CDN 资源全部加载成功",
+      description: problems.remote.length ? problems.remote.join("\n") : "没有请求站外资源",
     });
   });
 }

@@ -43,6 +43,13 @@ SKIP_DIRS = {
     ".cache",
     ".venv",
 }
+# 不扫描的目录（按相对仓库根的路径）：自托管的第三方库。
+# assets/vendor 里是 html2canvas / jsPDF / JSZip 的压缩版，内容与 npm 包、jsDelivr 上的同名文件
+# 逐字节一致（见 docs/THIRD_PARTY.md）。压缩代码里的数字串和邮箱样字符串会被规则大量误报，
+# 所以和 node_modules 一样跳过；用路径而不是目录名，避免误伤其他叫 vendor 的目录。
+SKIP_PATHS = {
+    "assets/vendor",
+}
 # 不扫描的文件：系统文件，以及只在本地使用的交接文件。
 # HANDOFF.md 已写进 .git/info/exclude，不会入库；它记录的是本机路径和交接说明，
 # 扫描它只会让本地提交被永远不会入库的内容挡住。
@@ -282,7 +289,15 @@ def _snippet(line: str, show: bool) -> str:
 
 def iter_files(root: str):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(name for name in dirnames if name not in SKIP_DIRS)
+        rel_dir = os.path.relpath(dirpath, root).replace(os.sep, "/")
+
+        def keep(name: str) -> bool:
+            if name in SKIP_DIRS:
+                return False
+            relative = name if rel_dir == "." else f"{rel_dir}/{name}"
+            return relative not in SKIP_PATHS
+
+        dirnames[:] = sorted(name for name in dirnames if keep(name))
         for name in sorted(filenames):
             if name in SKIP_FILES:
                 continue

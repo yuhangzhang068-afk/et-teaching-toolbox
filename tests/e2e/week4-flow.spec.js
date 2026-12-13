@@ -294,8 +294,9 @@ test("海报在 12 种排版下都不含导出库不认识的颜色写法", asyn
 });
 
 test("导出库加载不了时，PDF 导出退回浏览器打印窗口并说明原因", async ({ page, context }) => {
-  // 学校内网可能访问不了 jsDelivr。这时海报预览照常可用，PDF 导出走打印兜底，PNG 导出给出提示。
-  await context.route(/^https:\/\/cdn\.jsdelivr\.net\//, (route) => route.abort());
+  // 导出库自托管在 assets/vendor/。这里模拟文件没加载成功：海报预览照常可用，
+  // PDF 导出走打印兜底，PNG 导出给出提示。
+  await context.route("**/assets/vendor/html2canvas-1.4.1.min.js", (route) => route.abort());
   await openWeek4(page);
   await generatePoster(page);
   expect(await page.evaluate(() => typeof window.html2canvas)).toBe("undefined");

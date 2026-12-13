@@ -21,18 +21,42 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | openpyxl | https://openpyxl.readthedocs.io | 3.1.5 | MIT | 2026-12-13 | 数据生成器读写 xlsx；`npm run test:python`、`npm run data:check` 需要 | 否（CI 里 `pip install openpyxl`） |
 
-## 3. 页面运行时从 CDN 加载的库（不并入）
+## 3. 页面运行时加载的库
 
-`main` 分支的页面用 `<script src="https://cdn.jsdelivr.net/...">` 加载下面四个库；断网时 PDF
-导出退回浏览器打印窗口、提交包退回逐个文件下载。分支 `feat/self-host-cdn` 把前三个自托管到
-`assets/vendor/`（随库带 LICENSE，并在页面上加 `integrity`），该分支尚未合并到 `main`。
+### 3.1 自托管（并入本仓库）
+
+分支 `feat/self-host-cdn` 已合并到 `main`：三个导出库放在 `assets/vendor/`，随库带原许可证文本，
+页面引用带 `integrity="sha384-…"`（SRI）。
 
 | 名称 | 地址 | 版本 | 许可证 | 登记日期 | 用途 | 是否并入 |
 | --- | --- | --- | --- | --- | --- | --- |
-| html2canvas | https://github.com/niklasvh/html2canvas | 1.4.1 | MIT | 2026-12-13 | 海报导出 PNG / PDF 时截取 DOM | 否（CDN） |
-| jsPDF | https://github.com/parallax/jsPDF | 2.5.1 | MIT | 2026-12-13 | 海报导出 A4 横版 PDF | 否（CDN） |
-| JSZip | https://github.com/Stuk/jszip | 3.10.1 | MIT 或 GPL-3.0-or-later（双许可，按 MIT 用） | 2026-12-13 | 课程提交包 zip | 否（CDN） |
-| SheetJS（`xlsx`） | https://github.com/SheetJS/sheetjs | 0.18.5 | Apache-2.0 | 2026-12-13 | 教师端读写 xlsx | 否（CDN） |
+| html2canvas | https://github.com/niklasvh/html2canvas | 1.4.1 | MIT（`assets/vendor/html2canvas-1.4.1.LICENSE.txt`） | 2026-12-13 | 海报导出 PNG / PDF 时截取 DOM | 是：`assets/vendor/html2canvas-1.4.1.min.js` |
+| jsPDF | https://github.com/parallax/jsPDF | 2.5.1 | MIT（`assets/vendor/jspdf-2.5.1.LICENSE.txt`） | 2026-12-13 | 海报导出 A4 横版 PDF | 是：`assets/vendor/jspdf-2.5.1.umd.min.js` |
+| JSZip | https://github.com/Stuk/jszip | 3.10.1 | MIT 或 GPL-3.0-or-later（双许可，按 MIT 用；`assets/vendor/jszip-3.10.1.LICENSE.txt`） | 2026-12-13 | 课程提交包 zip | 是：`assets/vendor/jszip-3.10.1.min.js` |
+
+校验记录（2026-12-13）：
+
+- 来源：npm registry 的官方压缩包（`https://registry.npmjs.org/<包>/-/<包>-<版本>.tgz`），
+  只解包读取 `dist/` 与许可证文件，**没有执行任何安装脚本**。
+- 三个文件与此前页面引用的 jsDelivr 地址（`https://cdn.jsdelivr.net/npm/<包>@<版本>/dist/<文件>`）
+  **逐字节一致**（sha256 相同）。
+- 页面引用带 SRI（`integrity="sha384-…"`），摘要由
+  `openssl dgst -sha384 -binary FILE | openssl base64 -A` 计算；
+  `tests/e2e/self-hosted-libs.spec.js` 会重新计算并比对，防止文件被改动后摘要过期。
+- 压缩包 sha256（仅记录，未入库）：html2canvas 1.4.1
+  `542536a762933dadf7605b275ae096a31734ab3cf488069b7d75523c309f5b12`；
+  jsPDF 2.5.1 `106070cae9e15de91e02ad40fdbf5cda97d41f390f06d46f5b06c2a623b09e97`；
+  JSZip 3.10.1 `5117f4a2a645aeb307bf3b829c575ad58135cc97e75291e594532ab5b5b21b23`。
+
+### 3.2 从 CDN 加载（不并入）
+
+| 名称 | 地址 | 版本 | 许可证 | 登记日期 | 用途 | 是否并入 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SheetJS（`xlsx`） | https://github.com/SheetJS/sheetjs | 0.18.5 | Apache-2.0 | 2026-12-13 | 教师端（`admin.html`）读写 xlsx | 否（CDN） |
+
+SheetJS 按已定决定不升级、不自托管，仍从 jsDelivr 加载；只有 `admin.html` 用它，学生端不依赖。
+导出库加载不了时的兜底（PDF 导出退回浏览器打印窗口、提交包退回逐个文件下载）仍然保留，
+`tests/e2e/week4-flow.spec.js` 里改成拦截本地文件来模拟"库没加载成功"。
 
 ## 4. 教学平台演示用的镜像（不并入，只在作者本机容器里跑）
 
