@@ -134,8 +134,9 @@ Requires **Node.js 22 or newer**.
 
 ```bash
 npm install
-npm start          # serves the site at http://127.0.0.1:5500 and opens a browser
-npm run build      # optional: bundles the six pages into dist/ (plain static files)
+npm start                 # serves the site at http://127.0.0.1:5500 and opens a browser
+npm run build             # optional: bundles the six pages into dist/ (plain static files)
+npm run test:e2e:pages    # optional: smoke-tests dist/ under the GitHub Pages subpath
 ```
 
 Any static file server works too, for example `python3 -m http.server 5500`.
@@ -158,6 +159,7 @@ assets/js/core/             random, statistics and IndexedDB helpers
 assets/js/modules/          app-controller.js (student site), landing.js, admin/, teacher-review/
 assets/js/data/             course data (Week 2 cases, Week 4 synthetic dataset)
 vite.config.js              build configuration (multi-page, relative base)
+playwright.pages.config.js  subpath smoke configuration (dist/ under /et-teaching-toolbox/)
 platform-demo/              compose file, Dockerfile and seed script for the LMS demo
 scripts/                    lint, tests, data generators, privacy scan, screenshots
 tests/                      unit, end-to-end and Python tests
@@ -181,6 +183,7 @@ current technical debt.
 | `npm run privacy` | Scans the repository for anything that looks like personal data |
 | `npm run data:check` | Verifies the committed generated files match the generators |
 | `npm run build` | Builds the static site into `dist/` with Vite |
+| `npm run test:e2e:pages` | Builds `dist/`, serves it under `/et-teaching-toolbox/` (the GitHub Pages layout) and runs the subpath smoke tests |
 | `npm run screenshots` | Regenerates `docs/images/` from the synthetic data |
 | `npm run clean` | Removes `.cache/`, `test-results/` and `playwright-report/` (never `node_modules` or tracked files) |
 | `npm test` | `lint` + `test:unit` + `test:e2e` |

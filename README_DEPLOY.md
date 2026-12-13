@@ -19,9 +19,19 @@
 
 ## 部署方式
 
+部署产物有两条路，按场景选：
+
+| 产物 | 怎么来 | 适合 |
+| --- | --- | --- |
+| `dist/` | `npm run build`（Vite 8.4.2，需要 Node.js 22 及以上） | GitHub Pages、任意子目录、想用内容哈希做缓存 |
+| 发布包 zip | `python3 scripts/build_release_package.py`（不需要构建） | 学校 Web 服务器；直接打包源码树，页面以原生 ES 模块运行 |
+
+两条路的内容一致：六个页面、`assets/`（含自托管的 `assets/vendor/` 导出库与许可证文本）、
+`LICENSE`、`LICENSE_NOTICE.txt`。`dist/` 与 `release/` 都不入库。
+
 ### 方式一：学校 Web 服务器部署（推荐）
 
-将部署包解压至 Web 服务器的静态文件目录，通过 HTTP/HTTPS 访问 `index.html` 即可。
+将 `dist/`（或发布包）解压至 Web 服务器的静态文件目录，通过 HTTP/HTTPS 访问 `index.html` 即可。
 
 ```
 http://your-server/et-teaching-toolbox/index.html
@@ -48,7 +58,9 @@ open http://localhost:5500
 
 ## 发布包类型
 
-运行 `python3 scripts/build_release_package.py` 会生成两类包：
+运行 `python3 scripts/build_release_package.py` 会生成两类包。脚本直接打包源码树（**不经过
+Vite 构建**），页面以原生 ES 模块运行，所以不需要 Node.js；需要构建产物时用 `npm run build`
+出的 `dist/`。
 
 | 包类型 | 用途 | 是否包含维护工具 |
 |--------|------|----------------|
@@ -74,6 +86,7 @@ ET_Teaching_Toolbox/
 ├── index.html                    ← 主入口
 ├── assets/
 │   ├── css/                      ← 全部 CSS 文件
+│   ├── vendor/                   ← 自托管的导出库与许可证（html2canvas / jsPDF / JSZip / SheetJS）
 │   └── js/
 │       ├── main.js
 │       ├── core/                 ← 核心工具模块
@@ -105,7 +118,8 @@ ET_Teaching_Toolbox/
 
 ## 本地预览方法
 
-网站是纯静态文件，任何静态服务器都可以。首次使用 npm 方式前先运行一次 `npm install`（需要 Node.js 20 或更高版本）。
+网站是纯静态文件，任何静态服务器都可以。首次使用 npm 方式前先运行一次 `npm install`
+（需要 Node.js 22 及更高版本；`npm run build` 用的 Vite 8 在 Node 20 上会失败）。
 
 ```bash
 # 方式 1：npm（仓库已带本地服务器依赖，会自动打开浏览器）
@@ -117,9 +131,15 @@ python3 -m http.server 5500
 # 方式 3：Node http-server（如已全局安装）
 npx http-server . -p 5500
 
+# 方式 4：预览构建产物 dist/
+npm run build && npx http-server dist -p 5500
+
 # 访问地址
 http://localhost:5500
 ```
+
+按 GitHub Pages 的子路径（`/et-teaching-toolbox/`）跑一遍冒烟：`npm run test:e2e:pages`
+（会先构建，再起 `scripts/serve_subpath.mjs` 并跑 `tests/e2e-pages/`）。
 
 公开仓库使用合成示例数据。运行测试和重新生成数据的命令见 `package.json` 的 `scripts`（`npm test`、`npm run test:python`、`npm run privacy`）。
 
@@ -133,16 +153,15 @@ http://localhost:5500
 
 3. **HTTPS**：推荐使用 HTTPS 访问。HTTP 下所有功能均可正常使用，但无法使用部分现代 Web API（如 Clipboard API）。
 
-4. **CDN 依赖**：Week4 导出功能依赖以下 CDN 资源：
-   - `html2canvas@1.4.1`
-   - `jspdf@2.5.1`
-   - `JSZip@3.10.1`（学生提交包 zip 打包；加载失败时降级为逐文件下载）
-
-   如学校网络无法访问 jsDelivr CDN，PDF 导出将自动降级为浏览器打印模式，PNG 导出不可用，提交包将改为逐文件下载。如需离线支持，请联系开发者。
+4. **导出依赖**：Week4 导出与提交包用到的 `html2canvas@1.4.1`、`jspdf@2.5.1`、`JSZip@3.10.1`，
+   以及教师端的 `SheetJS@0.18.5`，都已随仓库自托管在 `assets/vendor/`（带 `integrity` 校验），
+   页面不请求任何站外地址，学校内网也能用。文件缺失时 PDF 导出自动降级为浏览器打印模式，
+   PNG 导出不可用，提交包改为逐文件下载。
 
 5. **跨域配置**：本项目无跨域请求，无需特殊 CORS 配置。
 
-6. **缓存配置**：资源文件已通过查询参数（`?v=4.1.0`）做版本控制，可设置较长缓存时间。
+6. **缓存配置**：部署 `dist/` 时资源文件名带内容哈希，可设置较长缓存时间；直接部署源码树时，
+   资源通过查询参数（`?v=4.4.0`）做版本控制。
 
 ---
 
@@ -202,7 +221,9 @@ http://localhost:5500
 A：请使用 HTTP 服务器访问，不要用 `file://` 协议直接打开 HTML 文件。
 
 **Q：PDF 导出按钮点击无反应？**  
-A：可能是 CDN 资源加载失败。检查网络是否可以访问 `cdn.jsdelivr.net`，或使用浏览器打印作为替代。
+A：可能是 `assets/vendor/` 下的导出库没加载成功（文件缺失或被服务器拦截）。确认
+`assets/vendor/html2canvas-1.4.1.min.js` 与 `assets/vendor/jspdf-2.5.1.umd.min.js` 能直接访问；
+加载不了时页面会退回浏览器打印兜底。
 
 **Q：数据是否会上传至服务器？**  
 A：不会。所有数据仅存储在学生自己的浏览器 localStorage 和 IndexedDB 中，不经过任何网络传输。
@@ -276,18 +297,15 @@ http://your-server/et-teaching-toolbox/teacher-review.html
 
 ### 第三方依赖
 
-admin.html 依赖 **SheetJS v0.18.5**（用于 Excel 解析与模板生成）：
+admin.html 依赖 **SheetJS v0.18.5**（用于 Excel 解析与模板生成），已随仓库自托管：
 
 ```
-https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js
+assets/vendor/xlsx-0.18.5.full.min.js
 ```
 
-**Apache License 2.0**，不需要服务端支持，纯前端运行。
-
-如学校内网无法访问 jsDelivr CDN：
-1. 从 [https://github.com/SheetJS/sheetjs](https://github.com/SheetJS/sheetjs) 下载 `xlsx.full.min.js`
-2. 放置至 `assets/js/vendor/xlsx.full.min.js`
-3. 将 `admin.html` 中的 CDN 引用改为：`<script src="./assets/js/vendor/xlsx.full.min.js"></script>`
+**Apache License 2.0**，不需要服务端支持，纯前端运行，断网也能用。页面引用带 `integrity` 校验；
+版本按已定决定不升级。许可证全文在 `assets/vendor/xlsx-0.18.5.LICENSE.txt`，登记与校验记录见
+`docs/THIRD_PARTY.md`。
 
 ### 安全说明
 

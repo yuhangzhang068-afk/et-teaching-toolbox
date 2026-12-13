@@ -14,6 +14,12 @@
 | Vite | https://github.com/vitejs/vite | 8.4.2 | MIT | 2026-12-13 | `npm run build` 把六个页面构建成纯静态的 `dist/` | 否（devDependency，产物不含 Vite 运行时） |
 | Playwright（`@playwright/test`） | https://github.com/microsoft/playwright | 1.66.0 | Apache-2.0 | 2026-12-13 | 端到端测试、截图脚本、平台演示走查脚本 | 否（devDependency） |
 | http-server | https://github.com/http-party/http-server | 14.1.1 | MIT | 2026-12-13 | `npm start` 本地预览；e2e 的 webServer | 否（devDependency） |
+| rolldown | https://github.com/rolldown/rolldown | 1.4.0 | MIT | 2026-12-13 | Vite 8 的打包器（`npm run build`） | 否（Vite 的依赖） |
+| `@rolldown/binding-darwin-arm64` | https://github.com/rolldown/rolldown | 1.4.0 | MIT | 2026-12-13 | rolldown 的原生绑定（按平台安装：本机是 darwin-arm64，其他平台装对应包） | 否（依赖） |
+
+版本与许可证取自 `node_modules/` 里实际安装的 `package.json`（实查）。其余传递依赖
+（例如 `@oxc-project/types` 0.161.0，MIT）只在 `node_modules/` 里，不随仓库分发；
+要看完整清单运行 `npm ls --all`。构建产物 `dist/` 不入库。
 
 ## 2. Python 依赖（不并入）
 
