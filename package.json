@@ -15,6 +15,7 @@
     "test": "npm run lint && npm run test:unit && npm run test:e2e",
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "node scripts/e2e.mjs test",
+    "test:e2e:pages": "npm run build && node scripts/e2e.mjs test --config playwright.pages.config.js",
     "test:python": "python3 -m unittest discover -s tests/python -p \"test_*.py\"",
     "browser:install": "node scripts/e2e.mjs install chromium --only-shell",
     "privacy": "python3 scripts/check_no_personal_data.py --root .",

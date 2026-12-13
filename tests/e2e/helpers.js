@@ -30,7 +30,9 @@ export function allSamples() {
 export function collectProblems(page) {
   const local = [];
   const remote = [];
-  const bucket = (url) => (url.startsWith("http://127.0.0.1:5500/") || !url.startsWith("http") ? local : remote);
+  // 本机（任何端口）都算本地：常规 e2e 用 5500，子路径冒烟用 5501
+  const isLocal = (url) => !url.startsWith("http") || /^https?:\/\/(127\.0\.0\.1|localhost)([:/]|$)/.test(url);
+  const bucket = (url) => (isLocal(url) ? local : remote);
   page.on("pageerror", (error) => local.push(`未捕获的脚本错误：${error.message}`));
   page.on("console", (message) => {
     if (message.type() === "error") local.push(`控制台错误：${message.text()}`);
