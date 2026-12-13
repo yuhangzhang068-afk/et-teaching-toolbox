@@ -43,3 +43,7 @@ internal_term | ^答卷数据$ | sheet 名别名
 
 # AI 协作者的 noreply 地址，用于如实标注 AI 协助
 email | ^noreply@anthropic\.com$ | AI 编程智能体的 noreply 地址
+
+# 平台演示用的合成账号（RFC 2606 保留域 example.com，Frappe 禁止 .invalid）
+email | ^teacher\.demo@example\.com$ | 平台演示的教师账号
+email | ^student0[1-6]\.demo@example\.com$ | 平台演示的 6 名演示学生账号

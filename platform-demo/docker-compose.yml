@@ -1,0 +1,208 @@
+# 教学平台演示用的 compose（Frappe LMS v16.7.0）
+#
+# 来源：frappe/frappe_docker 仓库的 pwd.yml（AGPL-3.0），按本项目的演示需要做了这些改动：
+#   1. 镜像从 frappe/erpnext:v16.63.0 换成本项目自己构建的 et-lms-demo:v16.7.0
+#      （在 ghcr.io/frappe/lms:v16.7.0 之上补装 payments 与 lms，见同目录的 Dockerfile；
+#      官方镜像里其实只有 frappe 一个 app，而上游 init.sh 要从 github.com 克隆，本机连不上）；
+#   2. 镜像只有 linux/amd64，所以每个服务都写明 platform: linux/amd64（虚拟机开了 Rosetta）；
+#   3. MariaDB 与 Redis 改用镜像站地址（本机直连 Docker Hub 不通），摘要见 docs/THIRD_PARTY.md；
+#   4. 建站时安装的 app 从 erpnext 换成 lms；
+#   5. 数据库与管理员口令改成从环境变量读，默认值是演示专用口令（见 .env.example）。
+#
+# 站点名固定为 frontend，前端按请求头 FRAPPE_SITE_NAME_HEADER 选站点，
+# 所以直接访问 http://localhost:8080 即可，不需要改 /etc/hosts。
+#
+# 用法（必须在宿主机执行，容器内的 Docker 不归本项目管）：
+#   docker --context colima-omicsflow build --platform linux/amd64 \
+#     --build-arg NPM_REGISTRY=https://registry.npmmirror.com \
+#     -t et-lms-demo:v16.7.0 -f platform-demo/Dockerfile platform-demo
+#   docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml up -d
+#   docker --context colima-omicsflow compose -f platform-demo/docker-compose.yml down -v
+
+name: et-platform-demo
+
+x-frappe-image: &frappe_image
+  image: et-lms-demo:v16.7.0
+  platform: linux/amd64
+
+x-sites-volume: &sites_volume
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+
+services:
+  db:
+    image: docker.m.daocloud.io/library/mariadb:11.8
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 5s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-admin}
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-admin}
+    volumes:
+      - db-data:/var/lib/mysql
+
+  redis-cache:
+    image: docker.m.daocloud.io/library/redis:6.2-alpine
+    restart: unless-stopped
+
+  redis-queue:
+    image: docker.m.daocloud.io/library/redis:6.2-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-queue-data:/data
+
+  # 把镜像里的 app 列表写进 sites/apps.txt，并把数据库与缓存地址写进公共配置。
+  configurator:
+    <<: [*frappe_image, *sites_volume]
+    entrypoint:
+      - bash
+      - -c
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host $$DB_HOST;
+        bench set-config -gp db_port $$DB_PORT;
+        bench set-config -g redis_cache "redis://$$REDIS_CACHE";
+        bench set-config -g redis_queue "redis://$$REDIS_QUEUE";
+        bench set-config -g redis_socketio "redis://$$REDIS_QUEUE";
+        bench set-config -gp socketio_port $$SOCKETIO_PORT;
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_CACHE: redis-cache:6379
+      REDIS_QUEUE: redis-queue:6379
+      SOCKETIO_PORT: "9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
+  # 首次启动时建站点（站点名 frontend），已存在则跳过。
+  create-site:
+    <<: [*frappe_image, *sites_volume]
+    entrypoint:
+      - bash
+      - -c
+    command:
+      - >
+        wait-for-it -t 120 db:3306;
+        wait-for-it -t 120 redis-cache:6379;
+        wait-for-it -t 120 redis-queue:6379;
+        export start=`date +%s`;
+        until [[ -n `grep -hs ^ sites/common_site_config.json | jq -r ".db_host // empty"` ]] && \
+          [[ -n `grep -hs ^ sites/common_site_config.json | jq -r ".redis_cache // empty"` ]] && \
+          [[ -n `grep -hs ^ sites/common_site_config.json | jq -r ".redis_queue // empty"` ]];
+        do
+          echo "Waiting for sites/common_site_config.json to be created";
+          sleep 5;
+          if (( `date +%s`-start > 120 )); then
+            echo "could not find sites/common_site_config.json with required keys";
+            exit 1;
+          fi;
+        done;
+        echo "sites/common_site_config.json found";
+        if [ -d "sites/frontend" ]; then
+          echo "Site frontend already exists, skipping creation";
+        else
+          bench new-site --mariadb-user-host-login-scope='%' --admin-password=$$ADMIN_PASSWORD \
+            --db-root-username=root --db-root-password=$$DB_PASSWORD \
+            --install-app payments --install-app lms --set-default frontend;
+        fi;
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-admin}
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    restart: on-failure
+
+  backend:
+    <<: [*frappe_image, *sites_volume]
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+
+  frontend:
+    <<: *frappe_image
+    restart: unless-stopped
+    command:
+      - nginx-entrypoint.sh
+    stop_signal: SIGQUIT
+    stop_grace_period: 10s
+    environment:
+      BACKEND: backend:8000
+      FRAPPE_SITE_NAME_HEADER: frontend
+      SOCKETIO: websocket:9000
+      UPSTREAM_REAL_IP_ADDRESS: 127.0.0.1
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "off"
+      PROXY_READ_TIMEOUT: 120
+      CLIENT_MAX_BODY_SIZE: 50m
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    ports:
+      - "${HTTP_PUBLISH_PORT:-8080}:8080"
+    depends_on:
+      - backend
+      - websocket
+
+  websocket:
+    <<: [*frappe_image, *sites_volume]
+    restart: unless-stopped
+    command:
+      - node
+      - /home/frappe/frappe-bench/apps/frappe/socketio.js
+    environment:
+      FRAPPE_REDIS_CACHE: redis://redis-cache:6379
+      FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+
+  queue-short:
+    <<: [*frappe_image, *sites_volume]
+    restart: unless-stopped
+    command: bench worker --queue short,default
+    environment:
+      FRAPPE_REDIS_CACHE: redis://redis-cache:6379
+      FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+
+  queue-long:
+    <<: [*frappe_image, *sites_volume]
+    restart: unless-stopped
+    command: bench worker --queue long,default,short
+    environment:
+      FRAPPE_REDIS_CACHE: redis://redis-cache:6379
+      FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: [*frappe_image, *sites_volume]
+    restart: unless-stopped
+    command: bench schedule
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  redis-queue-data:
+  sites:
+  logs:
