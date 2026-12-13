@@ -10,10 +10,12 @@
  *   标签原样保留（src 与 integrity 都不动），文件由 copyStaticFiles 插件整目录复制过去，
  *   这样摘要和文件内容在产物里仍然对得上；
  * - HTML 里用 <a href> 链接的根目录文本文件（LICENSE、LICENSE_NOTICE.txt）Vite 不会处理，
- *   同样由 copyStaticFiles 插件原样复制到 dist/。
+ *   同样由 copyStaticFiles 插件原样复制到 dist/；
+ * - 产物里没有源码文件，所以构建时由 writeBuildInfo 插件写出 dist/build-info.json
+ *   （版本号取 package.json、构建时间、控制器模块状态），diagnostics.html 读不到源码路径时回退读它。
  */
 
-import { copyFileSync, cpSync, existsSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 
@@ -43,6 +45,37 @@ function copyStaticFiles() {
   };
 }
 
+/** 构建时写出 dist/build-info.json：产物里没有源码文件，诊断页靠它显示版本与控制器状态。 */
+function writeBuildInfo() {
+  let rootDir = process.cwd();
+  let outDir = path.resolve(rootDir, "dist");
+  return {
+    name: "write-build-info",
+    apply: "build",
+    configResolved(config) {
+      rootDir = config.root;
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const pkg = JSON.parse(readFileSync(path.resolve(rootDir, "package.json"), "utf8"));
+      const controllerModule = "assets/js/modules/app-controller.js";
+      const source = readFileSync(path.resolve(rootDir, controllerModule), "utf8");
+      const info = {
+        name: pkg.name,
+        version: pkg.version,
+        builtAt: new Date().toISOString(),
+        controller: {
+          module: controllerModule,
+          schemaVersion: source.match(/CURRENT_SCHEMA_VERSION\s*=\s*"([^"]+)"/)?.[1] ?? null,
+          bundled: true,
+          sourceInOutput: existsSync(path.join(outDir, controllerModule)),
+        },
+      };
+      writeFileSync(path.join(outDir, "build-info.json"), `${JSON.stringify(info, null, 2)}\n`);
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   build: {
@@ -59,5 +92,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [copyStaticFiles()],
+  plugins: [copyStaticFiles(), writeBuildInfo()],
 });

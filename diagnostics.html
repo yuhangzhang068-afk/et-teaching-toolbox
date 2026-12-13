@@ -210,14 +210,14 @@
         <span class="check-status status-check" id="status-html2canvas">?</span>
         <div class="check-label">
           html2canvas（PDF/PNG 导出）
-          <div class="check-note">CDN 加载成功后此项变为通过；失败时 PDF 导出将降级为打印模式</div>
+          <div class="check-note">本地文件（assets/vendor/）加载成功后此项变为通过；失败时 PDF 导出将降级为打印模式</div>
         </div>
       </li>
       <li class="check-item">
         <span class="check-status status-check" id="status-jspdf">?</span>
         <div class="check-label">
           jsPDF（PDF 生成）
-          <div class="check-note">CDN 加载成功后此项变为通过；失败时使用浏览器打印兜底</div>
+          <div class="check-note">本地文件（assets/vendor/）加载成功后此项变为通过；失败时使用浏览器打印兜底</div>
         </div>
       </li>
     </ul>
@@ -252,7 +252,7 @@
         <span class="check-status status-warn">!</span>
         <div class="check-label">
           PDF / PNG 导出在本部署环境可用
-          <div class="check-note">依赖 CDN；学校内网若无法访问 jsDelivr，应提前确认降级方案</div>
+          <div class="check-note">依赖库已随仓库自托管（assets/vendor/，带 SRI），断网也能导出；若文件缺失则走打印兜底</div>
         </div>
       </li>
     </ul>
@@ -296,23 +296,49 @@
     return response.text();
   }
 
+  async function fetchJson(path) {
+    const response = await fetch(path, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
+    return response.json();
+  }
+
   try {
     indexHtml = await fetchText("./index.html");
   } catch (e) {
     console.error("[diagnostics] index.html 读取失败：", e);
   }
 
-  try {
-    appControllerSource = await fetchText("./assets/js/modules/app-controller.js");
-    schemaVersion = appControllerSource.match(/CURRENT_SCHEMA_VERSION\s*=\s*"([^"]+)"/)?.[1] ?? "未能读取";
-  } catch (e) {
-    schemaVersion = "读取失败";
-    console.error("[diagnostics] app-controller.js 读取失败：", e);
+  // 产物（dist/）里没有源码文件：这段脚本被 Vite 打成 assets/diagnostics-<hash>.js，
+  // 源码模式下它是内联的，import.meta.url 指向 diagnostics.html。
+  const isBuilt = /\.js(\?.*)?$/.test(import.meta.url);
+  // 构建时写出的 build-info.json：版本号、构建时间、控制器模块状态。
+  let buildInfo = null;
+  let sourceError = null;
+
+  if (!isBuilt) {
+    try {
+      appControllerSource = await fetchText("./assets/js/modules/app-controller.js");
+      schemaVersion = appControllerSource.match(/CURRENT_SCHEMA_VERSION\s*=\s*"([^"]+)"/)?.[1] ?? "未能读取";
+    } catch (e) {
+      sourceError = e;
+    }
+  }
+
+  // 读不到源码路径（产物里没有源码文件）时，回退读 build-info.json。
+  if (isBuilt || sourceError) {
+    try {
+      buildInfo = await fetchJson("./build-info.json");
+      schemaVersion = buildInfo.controller?.schemaVersion ?? "未能读取";
+    } catch (e) {
+      schemaVersion = "读取失败";
+      if (sourceError) console.error("[diagnostics] app-controller.js 读取失败：", sourceError);
+      else console.error("[diagnostics] build-info.json 读取失败：", e);
+    }
   }
 
   // ── 版本信息 ────────────────────────────────────────────────────────────────
 
-  const pageVersion = indexHtml.match(/\?v=([\d.]+(?:-rc\d+)?)/)?.[1] ?? "未能读取";
+  const pageVersion = indexHtml.match(/\?v=([\d.]+(?:-rc\d+)?)/)?.[1] ?? buildInfo?.version ?? "未能读取";
 
   document.getElementById("infoPageVersion").textContent = pageVersion;
   document.getElementById("infoDataVersion").textContent =
@@ -363,7 +389,7 @@
     "主控制器 schema version",
     schemaVersion !== "读取失败" && schemaVersion !== "未能读取"
       ? `CURRENT_SCHEMA_VERSION = ${schemaVersion}`
-      : "assets/js/modules/app-controller.js 读取失败或版本号缺失"
+      : "app-controller.js 读取失败、build-info.json 里也没有版本号"
   ));
 
   const week2BtnExists = /id=["']enterWeek2Btn["']/.test(indexHtml);
@@ -428,7 +454,7 @@
     }
   };
 
-  // 等待 CDN 脚本加载（最多 3 秒）
+  // 等待自托管的库脚本加载（最多 3 秒）
   await new Promise(r => setTimeout(r, 2000));
   checkLib("html2canvas", typeof window.html2canvas === "function", "html2canvas");
   checkLib("jspdf", typeof window.jspdf !== "undefined" || typeof window.jsPDF !== "undefined", "jsPDF");

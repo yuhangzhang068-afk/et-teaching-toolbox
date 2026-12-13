@@ -24,6 +24,9 @@ test.setTimeout(120000);
 
 const NOTICE = DATA.meta.dataNotice;
 
+// ET_SERVE_DIR=dist 时服务的是构建产物：数据被打进带内容哈希的 chunk，源码 URL 拦不到。
+const isDist = process.env.ET_SERVE_DIR === "dist";
+
 test("Week4 数据检查全部正常，并标明数据是合成示例", async ({ page }) => {
   const problems = collectProblems(page);
   await openWeek4(page);
@@ -323,10 +326,22 @@ test("海报页脚注明数据性质；数据文件没有说明时，海报里�
   // 模拟真实数据部署：把数据文件里的 meta.dataNotice 去掉。海报和其他导出内容不应出现这一行。
   const realDataContext = await browser.newContext({ baseURL });
   const realData = await realDataContext.newPage();
-  await realData.route("**/assets/js/data/week4-data.js*", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: (await response.text()).replace(/,\s*"dataNotice": "[^"]*"/, "") });
-  });
+  // 只去掉"dataNotice 键 + 字符串字面量"这一种写法（源码里是 "dataNotice": "…"，
+  // 压缩后的产物里是 dataNotice:`…`）；代码里对 dataNotice 的引用不动。
+  const stripNotice = (body) => body.replace(/,\s*"?dataNotice"?\s*:\s*("[^"]*"|`[^`]*`)/g, "");
+  if (isDist) {
+    // 产物里数据被打进带内容哈希的 chunk，源码 URL 拦不到：拦所有 assets/*.js，只改含 dataNotice 的
+    await realData.route("**/assets/*.js", async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      await route.fulfill({ response, body: body.includes("dataNotice") ? stripNotice(body) : body });
+    });
+  } else {
+    await realData.route("**/assets/js/data/week4-data.js*", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: stripNotice(await response.text()) });
+    });
+  }
   await realData.goto("/index.html#week4");
   await expect(realData.locator("#dataCheckPanel .check-item")).toHaveCount(7);
   await expect(realData.locator("#dataNoticeBadge")).toBeHidden();
