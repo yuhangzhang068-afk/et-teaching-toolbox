@@ -70,6 +70,27 @@ export function formatPValue(p) {
   return String(p);
 }
 
+// 返回用于展示的 P + χ² HTML，两者均加粗；Fisher 无 χ² 则仅标注方法
+export function formatStatBadge(item) {
+  const pStr = formatPValue(item.pValue);
+  const sig = item.significant;
+  const pHtml = `<strong>P = ${pStr}${sig ? " *" : ""}</strong>`;
+  if (item.chiSquare !== null && item.chiSquare !== undefined) {
+    return `${pHtml}&ensp;<strong>χ²(1) = ${item.chiSquare.toFixed(2)}</strong>`;
+  }
+  return `${pHtml}&ensp;<span class="stat-method-note">Fisher</span>`;
+}
+
+// 紧凑版：用于堆叠图行内 / 海报迷你表格（换行更小）
+export function formatStatCompact(item) {
+  const pStr = formatPValue(item.pValue);
+  const sig = item.significant;
+  if (item.chiSquare !== null && item.chiSquare !== undefined) {
+    return `<strong>P=${pStr}${sig ? "*" : ""}</strong> <strong>χ²=${item.chiSquare.toFixed(2)}</strong>`;
+  }
+  return `<strong>P=${pStr}${sig ? "*" : ""}</strong> <span class="stat-method-note">Fisher</span>`;
+}
+
 function logFactorial(n) {
   let result = 0;
   for (let i = 2; i <= n; i += 1) result += Math.log(i);
@@ -125,6 +146,10 @@ function normalCdf(x) {
   return 0.5 * (1 + erf);
 }
 
+export function chiSquarePValueDf1(chiSquare) {
+  return 2 * (1 - normalCdf(Math.sqrt(chiSquare)));
+}
+
 export function expectedCounts2x2(a, b, c, d) {
   const total = a + b + c + d;
   const row1 = a + b;
@@ -148,7 +173,7 @@ export function chiSquareTest2x2(a, b, c, d) {
     return sum + ((value - exp) ** 2) / exp;
   }, 0);
   return {
-    pValue: Math.max(0, Math.min(1, 2 * (1 - normalCdf(Math.sqrt(chiSquare))))),
+    pValue: Math.max(0, Math.min(1, chiSquarePValueDf1(chiSquare))),
     chiSquare,
     expected,
   };

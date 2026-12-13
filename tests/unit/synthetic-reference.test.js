@@ -5,8 +5,12 @@
  * 合成数据的关联分析参考值 vs 网页真实代码。
  *
  * tests/fixtures/synthetic-association-reference.json 由 Python 生成器算出。这个测试把
- * app-controller.js 里的真实统计函数原样抽出来，在 Node 里对合成数据跑一遍，逐项比对，
- * 证明“生成器预知的结果”就是页面实际显示的结果。
+ * 页面实际用的统计函数在 Node 里对合成数据跑一遍，逐项比对，证明“生成器预知的结果”
+ * 就是页面实际显示的结果。
+ *
+ * E8 拆分后分工：依赖 DATA 与页面状态的函数（分组、样本签名、检验方法选择、关联分析）
+ * 仍从 app-controller.js 源码里原样抽出来；纯函数（中位数、种子化随机、四格表统计）
+ * 在 core/stats.js、core/random.js 里，由调用处传入。
  */
 
 import assert from "node:assert/strict";
@@ -15,26 +19,21 @@ import test from "node:test";
 
 import { WEEK4_DATA as DATA } from "../../assets/js/data/week4-data.js";
 import { computeIndex } from "../../assets/js/modules/admin/admin-calculator.js";
-// E8 拆分：三个种子化随机函数已搬进 core/random.js，控制器改为 import。
 import { hashStringToInt, seededRandom, seededShuffle } from "../../assets/js/core/random.js";
+import {
+  chiSquareTest2x2,
+  expectedCounts2x2,
+  fisherExactTwoSided,
+  median,
+} from "../../assets/js/core/stats.js";
 
 const reference = JSON.parse(
   readFileSync(new URL("../fixtures/synthetic-association-reference.json", import.meta.url), "utf8")
 );
 const controllerSource = readFileSync(new URL("../../assets/js/modules/app-controller.js", import.meta.url), "utf8");
 
-// 这些函数之间的依赖关系在控制器里是封闭的，只需替换掉读写页面状态的三处。
-// 种子化随机三件在 core/random.js 里，由调用处传入。
+// 这五个函数之间的依赖关系在控制器里是封闭的，只需替换掉读写页面状态的三处。
 const FUNCTION_NAMES = [
-  "median",
-  "logFactorial",
-  "logCombination",
-  "hypergeometricProbability",
-  "fisherExactTwoSided",
-  "normalCdf",
-  "chiSquarePValueDf1",
-  "chiSquareTest2x2",
-  "expectedCounts2x2",
   "getCombinedSampleSignature",
   "getSampleStableKey",
   "getAssociationMethod",
@@ -62,12 +61,27 @@ function loadControllerStats(samples) {
     function getQuestionOptionText() { return ""; }
     return { analyzeVariableGelAssociation, splitSamplesByVariable, fisherExactTwoSided, chiSquareTest2x2, median };
   `;
-  return new Function("DATA", "samples", "hashStringToInt", "seededRandom", "seededShuffle", source)(
+  return new Function(
+    "DATA",
+    "samples",
+    "hashStringToInt",
+    "seededRandom",
+    "seededShuffle",
+    "median",
+    "expectedCounts2x2",
+    "fisherExactTwoSided",
+    "chiSquareTest2x2",
+    source
+  )(
     DATA,
     samples,
     hashStringToInt,
     seededRandom,
-    seededShuffle
+    seededShuffle,
+    median,
+    expectedCounts2x2,
+    fisherExactTwoSided,
+    chiSquareTest2x2
   );
 }
 

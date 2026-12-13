@@ -7,34 +7,27 @@
  * 页面把 P 值保留三位小数，显著性却按原始 P < 0.05 判定。原始 P 落在 0.0495 到 0.05 之间时，
  * 三位小数会显示成“P = 0.050 *”，与图例“* 表示 P < 0.05”看起来矛盾。
  * 修复后这种情况多保留小数位（显示成 0.0496 *）。只改显示，不改任何统计计算。
+ *
+ * E8 拆分后这三个函数只在 core/stats.js 里有一份实现（控制器改为 import），这里直接测它。
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const controllerSource = readFileSync(new URL("../../assets/js/modules/app-controller.js", import.meta.url), "utf8");
-
-function extractFunction(name) {
-  const match = new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, "m").exec(controllerSource);
-  assert.ok(match, `app-controller.js 里找不到函数 ${name}`);
-  return match[0];
-}
-
-const { formatPValue, formatStatBadge, formatStatCompact } = new Function(
-  `${extractFunction("formatPValue")}
-   ${extractFunction("formatStatBadge")}
-   ${extractFunction("formatStatCompact")}
-   return { formatPValue, formatStatBadge, formatStatCompact };`
-)();
+import { formatPValue, formatStatBadge, formatStatCompact } from "../../assets/js/core/stats.js";
 
 test("常规 P 值保持三位小数，很小的值显示为 <0.001", () => {
   assert.equal(formatPValue(0.8864255), "0.886");
   assert.equal(formatPValue(0.0017053), "0.002");
   assert.equal(formatPValue(0.0004), "<0.001");
+  assert.equal(formatPValue(1e-8), "<0.001");
   assert.equal(formatPValue(0), "<0.001");
   assert.equal(formatPValue(1), "1.000");
   assert.equal(formatPValue(0.0346246), "0.035");
+});
+
+test("不是数的 P 值原样显示，不抛异常", () => {
+  assert.equal(formatPValue(NaN), "NaN");
 });
 
 test("0.0495 到 0.05 之间的 P 值多保留一位，与星号一致", () => {
