@@ -230,6 +230,16 @@ class ScanTreeCase(unittest.TestCase):
         self.assertEqual([], findings)
         self.assertLess(elapsed, 20, f"扫描 36 万字符的单行文件用了 {elapsed:.1f} 秒")
 
+    def test_self_hosted_vendor_dir_is_skipped_by_path_only(self):
+        # assets/vendor 是自托管的第三方库，按路径跳过；其他位置叫 vendor 的目录照常扫描
+        self.write("assets/vendor/lib.min.js", "联系 someone@example.invalid\n")
+        self.write("third_party/vendor/lib.js", "联系 someone@example.invalid\n")
+        findings, _scanned = chk.scan(self.root, self.allow)
+        self.assertEqual(
+            {finding.path for finding in findings},
+            {"third_party/vendor/lib.js"},
+        )
+
     def test_checker_own_files_are_exempt(self):
         self.write("scripts/check_no_personal_data.py", "# 含规则样本，例如 someone@example.invalid\n")
         self.assertEqual(set(), self.rules_in_tree())
