@@ -60,7 +60,14 @@ export function balancedMedianSplit({
 
 export function formatPValue(p) {
   if (p < 0.001) return "<0.001";
-  return p.toFixed(3);
+  // 三位小数有时会把 P 值四舍五入到 0.05 的另一侧（例如 0.0496 显示成 0.050），
+  // 看起来就和图例“* 表示 P < 0.05”矛盾。这时多保留小数位，直到显示的数字与星号一致。
+  // 只影响显示，不改变任何统计计算；显著性仍然按原始 P 值判定。
+  for (let digits = 3; digits < 10; digits += 1) {
+    const text = p.toFixed(digits);
+    if (Number(text) < 0.05 === p < 0.05) return text;
+  }
+  return String(p);
 }
 
 function logFactorial(n) {

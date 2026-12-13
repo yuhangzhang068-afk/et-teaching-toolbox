@@ -80,6 +80,9 @@ assets/js/modules/week2/week2-render.js
 **统计逻辑有两份实现。** 一份在控制器内（实际运行），一份在未加载的
 `assets/js/core/stats.js`。交接记录称两者已知差异只有 `median`；这一点本次未核验。
 合并前必须有特征测试证明页面显示的数值不变。
+`stats.js` 的 `formatPValue` 原本是 `p.toFixed(3)`，会把 0.0496 显示成 0.050，
+与图例“* 表示 P < 0.05”对不上；现已与控制器里已修复的版本逐值一致，
+特征测试见 `tests/unit/stats-format-pvalue.test.js`。
 
 **第三方库依赖 CDN。** 见第 1 节。
 
@@ -107,3 +110,26 @@ Prettier，也没有无障碍检查。
 
 **当前仓库里只有这两个模块的静态页面**：没有账号与角色、没有课程管理、没有作业
 提交与批改、没有测验、没有成绩册。以上都是计划，不是已有功能。
+
+## 7. 已知问题（只记录，不改行为）
+
+**路由有两种写法，可观察行为不一致。**
+
+`assets/js/modules/router.js` 与控制器 `assets/js/modules/app-controller.js` 都管"当前
+是哪个视图"，但写法不同：
+
+| | `router.js` 的 `setRoute()` | 控制器的 `setActiveCoursePage()` |
+| --- | --- | --- |
+| 写法 | `window.location.hash = …` | `window.history.replaceState(null, "", nextUrl)` |
+| 浏览器历史 | **新增一条记录** | 不新增 |
+| `hashchange` 事件 | 会触发 | 不触发 |
+
+控制器在 `initCourseShell()` 里还内联了两处 `window.location.hash.replace("#", "")`，
+与 `router.js` 的 `getRouteFromHash()` 是同一段逻辑的两次实现；`router.js` 目前没有被
+任何文件 `import`（属于第 4 节列出的未加载模块）。
+
+e2e 用例 `tests/e2e/routing.spec.js` 的“应用内切换视图不新增浏览器历史记录”锁定的是
+控制器这条路径的行为。若将来改用 `router.js` 的写法，同一次切换会多出一条历史记录，
+按浏览器的后退键会先退回上一个视图而不是离开页面。
+
+本次只记录，不改行为。
