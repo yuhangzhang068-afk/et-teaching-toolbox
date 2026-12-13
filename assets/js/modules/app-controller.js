@@ -36,6 +36,7 @@ import {
   isWeek2PairInputComplete,
   normalizeWeek2PairInput,
 } from "./week2/week2-evaluate.js";
+import { configureCourseShell, initCourseShell } from "./landing.js";
 
 const DATA = window.ET_WEEK4_DATA;
 
@@ -5359,99 +5360,6 @@ let week2DraftBannerDismissed = false;
 let week2CompletionPanelVisible = false;
 let week2Workspace = createEmptyWeek2Workspace();
 
-function getPageEl(id) {
-  return document.getElementById(id);
-}
-
-function setActiveCoursePage(pageKey, options = {}) {
-  const landing = getPageEl("landingPage");
-  const week2 = getPageEl("week2Page");
-  const week4 = getPageEl("week4Page");
-  const pages = { landing, week2, week4 };
-  const next = pages[pageKey] ? pageKey : "landing";
-
-  Object.entries(pages).forEach(([key, el]) => {
-    if (el) el.hidden = key !== next;
-  });
-
-  document.body.dataset.activePage = next;
-  document.body.classList.toggle("week2-active", next === "week2");
-  document.body.classList.toggle("week4-active", next === "week4");
-  document.body.classList.toggle("landing-active", next === "landing");
-
-  const titles = {
-    landing: "《ET创新实验》教学工具箱",
-    week2: "《ET创新实验》Week2 Primer-BLAST 引物验证",
-    week4: "《ET创新实验》Week4 口腔菌群海报生成器",
-  };
-  document.title = titles[next] || titles.landing;
-
-  if (options.updateHash !== false) {
-    const nextHash = next === "landing" ? "" : `#${next}`;
-    const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
-    window.history.replaceState(null, "", nextUrl);
-  }
-
-  window.scrollTo({ top: 0, behavior: options.instant ? "auto" : "smooth" });
-
-  if (next === "week4") {
-    updateStepNavStatus();
-    renderPrePosterChecklist();
-    window.dispatchEvent(new Event("resize"));
-  }
-  if (next === "week2") {
-    renderWeek2Output();
-    maybeShowWeek2DraftBanner();
-  }
-}
-
-function handleRouteChange(route, options = {}) {
-  setActiveCoursePage(route === "week2" || route === "week4" ? route : "landing", options);
-}
-
-function showLanding() {
-  handleRouteChange("landing");
-}
-
-function showWeek2() {
-  handleRouteChange("week2");
-}
-
-function showWeek4() {
-  handleRouteChange("week4");
-}
-
-window.showLanding = showLanding;
-window.showWeek2 = showWeek2;
-window.showWeek4 = showWeek4;
-
-function initCourseShell() {
-  getPageEl("enterWeek2Btn")?.setAttribute("data-route", "week2");
-  getPageEl("enterWeek4Btn")?.setAttribute("data-route", "week4");
-
-  document.addEventListener("click", (event) => {
-    const routeButton = event.target.closest("[data-route]");
-    if (!routeButton) return;
-    const route = routeButton.dataset.route || "landing";
-    event.preventDefault();
-    handleRouteChange(route);
-  });
-
-  window.addEventListener("hashchange", () => {
-    const route = window.location.hash.replace("#", "");
-    handleRouteChange(route, {
-      updateHash: false,
-      instant: true,
-    });
-  });
-
-  const initialRoute = window.location.hash.replace("#", "");
-  handleRouteChange(initialRoute, {
-    updateHash: false,
-    instant: true,
-  });
-}
-
 function week2El(id) {
   return document.getElementById(id);
 }
@@ -6591,6 +6499,12 @@ function initWeek2() {
 }
 
 export function bootstrapApp() {
+  configureCourseShell({
+    updateStepNavStatus,
+    renderPrePosterChecklist,
+    renderWeek2Output,
+    maybeShowWeek2DraftBanner,
+  });
   initWeek4();
   initWeek2();
   initCourseShell();
