@@ -246,6 +246,21 @@ shows nothing until then).
 
 ---
 
+## How this was built
+
+Built with AI coding agents under human direction.
+
+- **Direction.** The course design, the requirements and every decision to publish are the
+  author's. All data and course content in this repository are synthetic.
+- **Execution.** ZCode (GLM-5.4), Qoder and Doubao worked from written step lists with an
+  acceptance command per step; Claude Code planned the steps and reviewed the results. The
+  `Co-Authored-By` trailer on each commit names the agent that wrote it.
+- **Borrow first.** The platform demo builds on Frappe LMS rather than a new learning platform,
+  and each visual or feature step starts from a search of existing open-source work; the
+  candidates and reasons are in [`docs/research/BORROW_LOG.md`](docs/research/BORROW_LOG.md).
+- **Independent verification.** Before every push the unit tests, the end-to-end tests and the
+  Pages build were re-run in a clean clone by an agent other than the one that wrote the code.
+
 ## License
 
 MIT — see [LICENSE](LICENSE), [COPYRIGHT.md](COPYRIGHT.md) and
