@@ -9,6 +9,8 @@ plain HTML, CSS and native ES modules, optionally bundled into `dist/` with Vite
 
 All data shipped in this repository is **synthetic**. No real student data is included.
 
+**Live demo:** <https://yuhangzhang068-afk.github.io/et-teaching-toolbox/> (the static tools, built with Vite and deployed by the `Pages` workflow; synthetic data only).
+
 ---
 
 ## Platform demo (教学平台演示)
