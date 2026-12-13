@@ -42,7 +42,10 @@ SKIP_DIRS = {
     ".cache",
     ".venv",
 }
-SKIP_FILES = {".DS_Store", "Thumbs.db"}
+# 不扫描的文件：系统文件，以及只在本地使用的交接文件。
+# HANDOFF.md 已写进 .git/info/exclude，不会入库；它记录的是本机路径和交接说明，
+# 扫描它只会让本地提交被永远不会入库的内容挡住。
+SKIP_FILES = {".DS_Store", "Thumbs.db", "HANDOFF.md"}
 
 # 出现即视为不应入库的目录。
 FORBIDDEN_DIR_PREFIXES = (
