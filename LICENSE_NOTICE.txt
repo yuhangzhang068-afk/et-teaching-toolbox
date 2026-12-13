@@ -17,6 +17,8 @@
 - JSZip（MIT OR GPL-3.0，本项目按 MIT 使用）
 - SheetJS（Apache License 2.0）
 
+以上四个库随本仓库分发（`assets/vendor/`），各自的许可证全文放在同一目录的 `*.LICENSE.txt`。
+
 数据说明
 --------
 公开仓库中的 Week4 数据是由脚本生成的合成示例数据，不含任何真实学生信息。

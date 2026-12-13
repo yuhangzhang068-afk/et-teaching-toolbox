@@ -25,7 +25,7 @@
 
 ### 3.1 自托管（并入本仓库）
 
-分支 `feat/self-host-cdn` 已合并到 `main`：三个导出库放在 `assets/vendor/`，随库带原许可证文本，
+分支 `feat/self-host-cdn` 已合并到 `main`：四个库都放在 `assets/vendor/`，随库带原许可证文本，
 页面引用带 `integrity="sha384-…"`（SRI）。
 
 | 名称 | 地址 | 版本 | 许可证 | 登记日期 | 用途 | 是否并入 |
@@ -33,12 +33,16 @@
 | html2canvas | https://github.com/niklasvh/html2canvas | 1.4.1 | MIT（`assets/vendor/html2canvas-1.4.1.LICENSE.txt`） | 2026-12-13 | 海报导出 PNG / PDF 时截取 DOM | 是：`assets/vendor/html2canvas-1.4.1.min.js` |
 | jsPDF | https://github.com/parallax/jsPDF | 2.5.1 | MIT（`assets/vendor/jspdf-2.5.1.LICENSE.txt`） | 2026-12-13 | 海报导出 A4 横版 PDF | 是：`assets/vendor/jspdf-2.5.1.umd.min.js` |
 | JSZip | https://github.com/Stuk/jszip | 3.10.1 | MIT 或 GPL-3.0-or-later（双许可，按 MIT 用；`assets/vendor/jszip-3.10.1.LICENSE.txt`） | 2026-12-13 | 课程提交包 zip | 是：`assets/vendor/jszip-3.10.1.min.js` |
+| SheetJS（`xlsx`） | https://github.com/SheetJS/sheetjs | 0.18.5 | Apache-2.0（`assets/vendor/xlsx-0.18.5.LICENSE.txt`） | 2026-12-13 | 教师端（`admin.html`）读写 xlsx | 是：`assets/vendor/xlsx-0.18.5.full.min.js` |
+
+SheetJS 的版本按已定决定不升级（仍是 0.18.5），只是从 CDN 改成本地加载；
+自托管之后六个页面打开时没有任何站外网络请求（`tests/e2e/self-hosted-libs.spec.js` 会断言）。
 
 校验记录（2026-12-13）：
 
 - 来源：npm registry 的官方压缩包（`https://registry.npmjs.org/<包>/-/<包>-<版本>.tgz`），
   只解包读取 `dist/` 与许可证文件，**没有执行任何安装脚本**。
-- 三个文件与此前页面引用的 jsDelivr 地址（`https://cdn.jsdelivr.net/npm/<包>@<版本>/dist/<文件>`）
+- 四个文件与此前页面引用的 jsDelivr 地址（`https://cdn.jsdelivr.net/npm/<包>@<版本>/dist/<文件>`）
   **逐字节一致**（sha256 相同）。
 - 页面引用带 SRI（`integrity="sha384-…"`），摘要由
   `openssl dgst -sha384 -binary FILE | openssl base64 -A` 计算；
@@ -46,15 +50,15 @@
 - 压缩包 sha256（仅记录，未入库）：html2canvas 1.4.1
   `542536a762933dadf7605b275ae096a31734ab3cf488069b7d75523c309f5b12`；
   jsPDF 2.5.1 `106070cae9e15de91e02ad40fdbf5cda97d41f390f06d46f5b06c2a623b09e97`；
-  JSZip 3.10.1 `5117f4a2a645aeb307bf3b829c575ad58135cc97e75291e594532ab5b5b21b23`。
+  JSZip 3.10.1 `5117f4a2a645aeb307bf3b829c575ad58135cc97e75291e594532ab5b5b21b23`；
+  SheetJS 0.18.5 `5b23e25faa2472e50679e5f6ee52fced3ae4c4b1e46e8dfebb221c59747461ee`。
+- `dist/xlsx.full.min.js` 的 sha256（与 jsDelivr 上同一个文件相同）：
+  `c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99`。
 
 ### 3.2 从 CDN 加载（不并入）
 
-| 名称 | 地址 | 版本 | 许可证 | 登记日期 | 用途 | 是否并入 |
-| --- | --- | --- | --- | --- | --- | --- |
-| SheetJS（`xlsx`） | https://github.com/SheetJS/sheetjs | 0.18.5 | Apache-2.0 | 2026-12-13 | 教师端（`admin.html`）读写 xlsx | 否（CDN） |
+目前没有：页面运行时用到的库都已自托管。以后若再引入站外资源，先在这里登记一行。
 
-SheetJS 按已定决定不升级、不自托管，仍从 jsDelivr 加载；只有 `admin.html` 用它，学生端不依赖。
 导出库加载不了时的兜底（PDF 导出退回浏览器打印窗口、提交包退回逐个文件下载）仍然保留，
 `tests/e2e/week4-flow.spec.js` 里改成拦截本地文件来模拟"库没加载成功"。
 
@@ -83,6 +87,8 @@ SheetJS 按已定决定不升级、不自托管，仍从 jsDelivr 加载；只�
 | 文件 | 来源 | 上游提交 | 许可证 | 登记日期 | 改动 | 是否并入 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `platform-demo/docker-compose.yml` | 改写自 [frappe/frappe_docker](https://github.com/frappe/frappe_docker) 的 `pwd.yml` | `main` 分支 `630d41287eb4521db0df442e7801012873f42391` | AGPL-3.0（按上游许可证对待；本仓库其余部分仍是 MIT） | 2026-12-13 | 换镜像、每个服务写明 `platform: linux/amd64`、数据库与缓存改用镜像站地址、建站时装的 app 换成 lms、口令改从环境变量读；改动清单见文件头注释 | **是**（一个文件） |
+
+自托管的四个库（`assets/vendor/`，见第 3.1 节）同样是并入本仓库的第三方文件，许可证文本随库存放。
 
 `platform-demo/` 里的 `Dockerfile`、`seed/seed_demo.py`、`.env.example` 是本项目原创（MIT）。
 

@@ -2,11 +2,11 @@
  * 《ET创新实验》教学工具箱
  * Copyright © 2026 Zhang Yuhang (张宇航). SPDX-License-Identifier: MIT
  *
- * 自托管的导出库（html2canvas / jsPDF / JSZip）：
+ * 自托管的第三方库（html2canvas / jsPDF / JSZip / SheetJS）：
  * 1. 页面引用的是本地文件，并带 SRI，摘要与文件内容一致；
- * 2. 断网（拦截所有站外请求）时页面照常打开，不再请求任何站外地址。
+ * 2. 六个页面打开时没有任何站外网络请求（拦截站外请求并断言一个都没有发生）。
  *
- * admin.html 的 SheetJS 仍走 CDN（按已定决定不动），所以不在"断网"用例的范围内。
+ * SheetJS 版本按已定决定不升级（仍是 0.18.5），只是改成从本地加载。
  */
 
 import { createHash } from "node:crypto";
@@ -22,9 +22,18 @@ const LIBS = [
   { file: "html2canvas-1.4.1.min.js", pages: ["/index.html", "/student-preview.html", "/diagnostics.html"] },
   { file: "jspdf-2.5.1.umd.min.js", pages: ["/index.html", "/student-preview.html", "/diagnostics.html"] },
   { file: "jszip-3.10.1.min.js", pages: ["/index.html", "/student-preview.html", "/teacher-review.html"] },
+  { file: "xlsx-0.18.5.full.min.js", pages: ["/admin.html"] },
 ];
 
-const OFFLINE_PAGES = ["/index.html", "/student-preview.html", "/teacher-review.html", "/diagnostics.html"];
+// 全部六个页面：index / student-preview / admin / maintainer / teacher-review / diagnostics。
+const ALL_PAGES = [
+  "/index.html",
+  "/student-preview.html",
+  "/admin.html",
+  "/maintainer.html",
+  "/teacher-review.html",
+  "/diagnostics.html",
+];
 
 function sriOf(file) {
   const bytes = readFileSync(new URL(file, VENDOR_DIR));
@@ -48,10 +57,10 @@ test("页面引用的自托管库带 SRI，且摘要与文件一致", async () =
   }
 });
 
-test("页面不再引用导出库的 CDN 地址", async () => {
-  for (const path of OFFLINE_PAGES) {
+test("页面不再引用任何 CDN 地址", async () => {
+  for (const path of ALL_PAGES) {
     const html = readPage(path);
-    expect(html, path).not.toMatch(/cdn\.jsdelivr\.net\/npm\/(html2canvas|jspdf|jszip)/);
+    expect(html, path).not.toMatch(/cdn\.jsdelivr\.net/);
   }
 });
 
@@ -67,7 +76,7 @@ test("导出库从本地加载并可用", async ({ page }) => {
   expect(libs).toEqual({ html2canvas: "function", jsPDF: "function", JSZip: "function" });
 });
 
-test("断网时页面照常打开，不再请求任何站外地址", async ({ page, context }) => {
+test("六个页面打开时没有任何站外网络请求", async ({ page, context }) => {
   const external = [];
   await context.route(/^https?:\/\/(?!127\.0\.0\.1:5500\/)/, (route) => {
     external.push(route.request().url());
@@ -75,7 +84,7 @@ test("断网时页面照常打开，不再请求任何站外地址", async ({ pa
   });
 
   const problems = collectProblems(page);
-  for (const path of OFFLINE_PAGES) {
+  for (const path of ALL_PAGES) {
     const response = await page.goto(path);
     expect(response.status(), path).toBe(200);
     await page.waitForLoadState("load");
