@@ -18,6 +18,11 @@ import {
   formatStatCompact,
   median,
 } from "../core/stats.js";
+import {
+  loadWeek4GelImageFromDB,
+  makeWeek4GelImageStorageKey,
+  saveWeek4GelImageToDB,
+} from "./week4/week4-gel-store.js";
 
 const DATA = window.ET_WEEK4_DATA;
 
@@ -275,54 +280,7 @@ const STABLE_STORAGE_KEY = "et_week4_workspace_data";
 const CURRENT_SCHEMA_VERSION = "4.4.0";
 const LEGACY_STORAGE_KEYS = ["et_week4_draft_v2_4", "et_week4_draft_v3_0"];
 
-/* ============================================================================
- *  Week4 胶图 IndexedDB 存储辅助函数
- *  只在此模块内部使用，学生页面不显示任何技术细节。
- * ============================================================================ */
-const _GEL_DB_NAME = "ET_Week4_GelImages";
-const _GEL_DB_VER  = 1;
-const _GEL_STORE   = "gelImages";
-
-function openWeek4ImageDB() {
-  return new Promise((resolve, reject) => {
-    if (!window.indexedDB) { reject(new Error("no-idb")); return; }
-    const req = indexedDB.open(_GEL_DB_NAME, _GEL_DB_VER);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(_GEL_STORE)) {
-        db.createObjectStore(_GEL_STORE);
-      }
-    };
-    req.onsuccess = (e) => resolve(e.target.result);
-    req.onerror  = (e) => reject(e.target.error);
-  });
-}
-
-function saveWeek4GelImageToDB(key, dataUrl) {
-  return openWeek4ImageDB().then((db) => new Promise((resolve, reject) => {
-    const tx = db.transaction(_GEL_STORE, "readwrite");
-    tx.objectStore(_GEL_STORE).put(dataUrl, key);
-    tx.oncomplete = () => resolve();
-    tx.onerror    = (e) => reject(e.target.error);
-  }));
-}
-
-function loadWeek4GelImageFromDB(key) {
-  return openWeek4ImageDB().then((db) => new Promise((resolve, reject) => {
-    const req = db.transaction(_GEL_STORE, "readonly")
-                  .objectStore(_GEL_STORE).get(key);
-    req.onsuccess = (e) => resolve(e.target.result || null);
-    req.onerror   = (e) => reject(e.target.error);
-  }));
-}
-
-/** 生成与当前班级/组号绑定的稳定 key，避免不同组覆盖 */
-function makeWeek4GelImageStorageKey() {
-  const cls   = getCurrentClassId() || "default";
-  const grp   = getCurrentGroupId() || "nogroup";
-  return `week4_gel_${cls}_${grp}`;
-}
-
+/* 饼图配色（单题分布图与海报共用） */
 const PIE_COLORS = {
   0: "#dbeafe",
   1: "#93c5fd",
@@ -2729,7 +2687,7 @@ function renderGelPreview(file) {
       </div>
     `;
     // Persist image to IndexedDB so it survives localStorage quota limits
-    const _idbKey = makeWeek4GelImageStorageKey();
+    const _idbKey = makeWeek4GelImageStorageKey(getCurrentClassId(), getCurrentGroupId());
     currentGelStorageKey = _idbKey;
     saveWeek4GelImageToDB(_idbKey, event.target.result).catch((err) => {
       console.warn("[ET] 胶图本地存储失败：", err);
