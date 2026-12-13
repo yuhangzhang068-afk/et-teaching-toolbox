@@ -30,8 +30,9 @@ const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD ?? readEnvFileValue("D
 const TEACHER_EMAIL = "teacher.demo@example.com";
 const STUDENT_EMAIL = "student01.demo@example.com";
 
-const COURSE_TITLE = "ET 创新实验（演示）";
+const COURSE_TITLE = "ET 创新实验：引物验证与口腔菌群海报";
 // 种子脚本建出来的课程名（SEED_SUMMARY 里的 course），课时地址要用它。
+// LMS 的 generate_slug 只保留 a-z0-9，标题里的中文被丢掉后仍然是 "et"。
 const COURSE_NAME = "et";
 
 const stagingDir = path.join(repoRoot, ".cache", "platform-shots");

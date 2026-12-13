@@ -14,7 +14,8 @@
 `docker cp` 也不会自动创建目标目录，所以先 mkdir。）
 
 可重复运行：课程、章节、课时、测验、作业、用户、报名、进度、提交都按自然键
-（标题 / 邮箱 / 作业 + 学员）判断是否已存在，存在就跳过，**不删除任何数据**。
+（标题 / 邮箱 / 作业 + 学员）判断是否已存在，存在就跳过，**不删除任何数据**；
+唯一的例外是课程讲师子表里非演示教师的行会被移除（见 ensure_course）。
 
 素材（海报 PDF、演示视频）从环境变量 DEMO_ASSETS_DIR 指定的目录读取，默认 /tmp/demo-assets。
 没有素材时仍然会建课程和作业，只是作业不附带文件、视频课时退回成文字说明。
@@ -31,7 +32,7 @@ import os
 import frappe
 from frappe.utils import add_days, getdate, now
 
-COURSE_TITLE = "ET 创新实验（演示）"
+COURSE_TITLE = "ET 创新实验：引物验证与口腔菌群海报"
 CATEGORY = "生物实验"
 QUIZ_TITLE = "引物验证小测验（演示）"
 ASSIGNMENT_TITLE = "上传你的海报 PDF（演示）"
@@ -63,20 +64,93 @@ POSTER_FILES = ["poster-group1.pdf", "poster-group2.pdf", "poster-group3.pdf"]
 VIDEO_FILE = "demo-oral-microbiome.webm"
 COVER_FILE = "course-cover.png"
 
-ARTICLE_PRIMER = [
+# 讲义文章（原创短文）：正文段落、要点列表与提示各存一份，讲义 HTML 在下面拼出来。
+ARTICLE_PRIMER_PARAGRAPHS = [
     "引物是一小段人工合成的 DNA 序列。PCR 扩增时，它像“起点标记”一样告诉聚合酶从哪里开始复制。",
     "引物特异性指的是：这对引物只与目标序列互补结合，不会与样本里其他序列结合。",
     "如果特异性差，PCR 产物里会出现非目标片段，电泳时表现为多余的条带；严重时目标条带反而变弱，结果无法解释。",
-    "判断引物是否特异，常看三个指标：数据库比对里有没有其他高分命中；扩增产物长度是否符合预期；阴性对照里是否出现条带。",
-    "三者都通过，才算验证合格。本节的练习工具会带你走一遍这个流程。",
 ]
+ARTICLE_PRIMER_BULLETS = [
+    "数据库比对里有没有其他高分命中；",
+    "扩增产物长度是否符合预期；",
+    "阴性对照（NTC）里是否出现条带。",
+]
+ARTICLE_PRIMER_NOTE = "三者都通过，才算验证合格。本节的练习工具会带你走一遍这个流程。"
 
-ARTICLE_MICROBIOME = [
+ARTICLE_MICROBIOME_PARAGRAPHS = [
     "人的口腔里住着数百种细菌，它们与宿主共同构成口腔微生态。健康状态下，菌群种类多、结构相对稳定；一旦失衡，某些菌过度增殖，就可能与龋病、牙周炎等疾病相关。",
     "研究口腔菌群常用的方法是 16S rRNA 测序：提取样本 DNA，用通用引物扩增 16S rRNA 的可变区，再根据序列差异判断有哪些细菌、各占多少比例。",
-    "需要强调的是，菌群组成与疾病之间的关联不等于因果。样本量、混杂因素（饮食、吸烟、口腔卫生）都会影响结论。",
-    "因此在展示结果时，应当报告统计方法与 P 值，并说明结论的适用范围。本课程的海报工具会把一组合成示例数据整理成海报。",
 ]
+ARTICLE_MICROBIOME_BULLETS = [
+    "菌群组成与疾病之间的关联不等于因果；",
+    "样本量与混杂因素（饮食、吸烟、口腔卫生）都会影响结论；",
+    "展示结果时要报告统计方法与 P 值，并说明结论的适用范围。",
+]
+ARTICLE_MICROBIOME_NOTE = "本课程的海报工具会把一组合成示例数据整理成海报。"
+
+# 讲义文章的排版（Gemini 评审 平台-3）：小标题 + 列表 + 浅蓝左边框提示 + 文末直达工具的按钮。
+# 整篇放在一个 markdown 块里：LMS 的 markdown 块按 rich 级别渲染，div / style / 列表 / 链接都保留
+# （见 lms 前端 frontend/src/utils/markdownParser.js 与 directives/safeHtmlLevels.ts），
+# 所以行宽与行高可以直接写在这一个包裹层上，不用给每个块各包一层。
+ARTICLE_STYLE = "max-width:720px;line-height:1.75"
+CALLOUT_STYLE = (
+    "border-left:4px solid #bfdbfe;background:#eff6ff;padding:12px 16px;"
+    "border-radius:8px;margin:16px 0"
+)
+BUTTON_STYLE = (
+    "display:inline-block;background:#2563eb;color:#ffffff;padding:10px 18px;"
+    "border-radius:8px;text-decoration:none;font-weight:700"
+)
+
+
+def subheading(text):
+    return f"<h3>{text}</h3>"
+
+
+def para(text):
+    return f"<p>{text}</p>"
+
+
+def bullets(items):
+    return "<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>"
+
+
+def callout(text):
+    return f'<div style="{CALLOUT_STYLE}"><strong>提示：</strong>{text}</div>'
+
+
+def tool_button(label, url):
+    return f'<p style="margin-top:20px"><a href="{url}" style="{BUTTON_STYLE}">{label}</a></p>'
+
+
+def article_html(parts):
+    return f'<div style="{ARTICLE_STYLE}">{"".join(parts)}</div>'
+
+
+ARTICLE_PRIMER_HTML = article_html(
+    [
+        para(ARTICLE_PRIMER_PARAGRAPHS[0]),
+        subheading("为什么特异性重要"),
+        para(ARTICLE_PRIMER_PARAGRAPHS[1]),
+        para(ARTICLE_PRIMER_PARAGRAPHS[2]),
+        subheading("判断引物是否特异的三个指标"),
+        bullets(ARTICLE_PRIMER_BULLETS),
+        callout(ARTICLE_PRIMER_NOTE),
+        tool_button("打开引物验证工具", WEEK2_URL),
+    ]
+)
+
+ARTICLE_MICROBIOME_HTML = article_html(
+    [
+        para(ARTICLE_MICROBIOME_PARAGRAPHS[0]),
+        subheading("16S rRNA 测序怎么用"),
+        para(ARTICLE_MICROBIOME_PARAGRAPHS[1]),
+        subheading("关联不等于因果"),
+        bullets(ARTICLE_MICROBIOME_BULLETS),
+        callout(ARTICLE_MICROBIOME_NOTE),
+        tool_button("打开海报工具", WEEK4_URL),
+    ]
+)
 
 QUIZ_QUESTIONS = [
     {
@@ -260,14 +334,32 @@ def ensure_course(teacher):
             "short_introduction": "用合成示例数据走一遍引物验证与口腔菌群海报的完整流程。",
             "description": (
                 "<p>本课程是教学平台演示用的示例课程，全部内容为原创短文与合成数据，"
-                "不对应任何真实班级或真实样本。</p>"
+                "仅供演示用途，不对应任何真实班级或真实样本。</p>"
+                "<p>学完本课程，你会完成三件可以量化的产出：</p>"
+                "<ul>"
+                "<li>完成 9 对引物特异性判定；</li>"
+                "<li>生成一份含卡方检验的海报；</li>"
+                "<li>提交一份 PDF 作业。</li>"
+                "</ul>"
                 "<p>章节 1 讲引物验证，章节 2 讲口腔菌群海报；两个章节都配一个动手工具，"
                 "工具以链接形式打开，导出结果再回到课程里提交。</p>"
             ),
             "published": 1,
             "published_on": now(),
+            # 种子以 Administrator 身份运行，LMS Course.validate_instructors() 在新建且
+            # 讲师为空时会把创建者（Administrator）自动写进讲师列表。这里先带上演示教师，
+            # 那个自动追加就不会触发；下面的清理再兜住"在已有站点上重跑"的情况。
+            "instructors": [{"instructor": teacher.name}],
         },
     )
+
+    # 讲师只留演示教师：管理员账号是建站默认账号，出现在讲师栏里像个未清理的测试账号
+    # （Gemini 评审 平台-2）。这是种子唯一会移除数据的动作，只动讲师子表。
+    stale = [row for row in course.get("instructors") or [] if row.instructor != teacher.name]
+    if stale:
+        for row in stale:
+            course.remove(row)
+        course.save(ignore_permissions=True)
     append_once(course, "instructors", "instructor", {"instructor": teacher.name})
 
     # 课程封面（可选）：没有封面时课程卡片只显示一块深色渐变。
@@ -305,12 +397,6 @@ def ensure_lesson(course, chapter, title, lesson_content):
     )
     append_once(chapter, "lessons", "lesson", {"lesson": lesson.name})
     return lesson
-
-
-def article_blocks(title, paragraphs):
-    blocks = [header(title, 2)]
-    blocks.extend(paragraph(text) for text in paragraphs)
-    return blocks
 
 
 # ---------------------------------------------------------------- 测验与作业
@@ -510,7 +596,7 @@ def run():
         course,
         chapter_primer,
         "什么是引物特异性",
-        content(article_blocks("什么是引物特异性", ARTICLE_PRIMER)),
+        content([block("markdown", {"text": ARTICLE_PRIMER_HTML})]),
     )
     lesson_week2 = ensure_lesson(
         course,
@@ -548,7 +634,7 @@ def run():
         course,
         chapter_poster,
         "口腔菌群与健康",
-        content(article_blocks("口腔菌群与健康", ARTICLE_MICROBIOME)),
+        content([block("markdown", {"text": ARTICLE_MICROBIOME_HTML})]),
     )
 
     video_path = os.path.join(ASSETS_DIR, VIDEO_FILE)
