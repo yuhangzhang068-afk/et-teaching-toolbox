@@ -700,6 +700,7 @@ function runLotteryCinematicSequence() {
     if (lotteryCinematicOverlay?.hidden) return;
     lotteryCinematicCard.classList.remove("is-shuffling");
     lotteryCinematicCard.classList.add("is-flipped", "is-showing-front", "is-radiant");
+    lotteryCinematicOverlay.classList.remove("phase-lock");
     lotteryCinematicOverlay.classList.add("is-revealed");
     if (lotteryCinematicFlash) lotteryCinematicFlash.classList.add("is-active");
     lotteryCinematicStatus.textContent = `揭晓完成：${meta.tierName}`;
@@ -4851,7 +4852,14 @@ function bindEvents() {
       posterPreviewPanel?.classList.remove("poster-preview-fresh");
       posterPreviewPanel?.classList.add("poster-preview-generating");
       await sleep(220);
-      renderPosterPreview();
+      try {
+        renderPosterPreview();
+      } catch (error) {
+        console.error("[poster] 海报预览生成失败：", error);
+        posterPreviewPanel?.classList.remove("poster-preview-generating");
+        setExportStatus("海报预览生成失败，请刷新页面后重试。", "error");
+        return;
+      }
       if (!document.getElementById("posterCanvas")) {
         posterPreviewPanel?.classList.remove("poster-preview-generating");
         setExportStatus(isLotteryUnlocked() ? "海报暂未生成，请检查必填信息。" : "请先完成第 3 步摸牌揭晓，再生成海报。", "warn");

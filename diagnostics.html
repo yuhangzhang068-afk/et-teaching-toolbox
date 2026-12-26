@@ -290,14 +290,17 @@
     console.error("[diagnostics] week2-data 加载失败：", e);
   }
 
+  const TIMEOUT_MS = 8000;
+  const request = (path) => fetch(path, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+
   async function fetchText(path) {
-    const response = await fetch(path, { cache: "no-store" });
+    const response = await request(path);
     if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
     return response.text();
   }
 
   async function fetchJson(path) {
-    const response = await fetch(path, { cache: "no-store" });
+    const response = await request(path);
     if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
     return response.json();
   }
@@ -454,10 +457,13 @@
     }
   };
 
-  // 等待自托管的库脚本加载（最多 3 秒）
-  await new Promise(r => setTimeout(r, 2000));
-  checkLib("html2canvas", typeof window.html2canvas === "function", "html2canvas");
-  checkLib("jspdf", typeof window.jspdf !== "undefined" || typeof window.jsPDF !== "undefined", "jsPDF");
+  // 自托管的库脚本异步加载：加载到就标通过，超时标提醒；不阻塞下面的汇总结果。
+  const watchLib = (id, ready, deadline = Date.now() + TIMEOUT_MS) => {
+    if (ready() || Date.now() > deadline) checkLib(id, ready());
+    else setTimeout(watchLib, 200, id, ready, deadline);
+  };
+  watchLib("html2canvas", () => typeof window.html2canvas === "function");
+  watchLib("jspdf", () => typeof window.jspdf !== "undefined" || typeof window.jsPDF !== "undefined");
 
   // ── 汇总结果 ────────────────────────────────────────────────────────────────
 
@@ -491,8 +497,8 @@
 </script>
 
 <!-- 自托管的导出库：与 index.html 保持一致 -->
-<script src="./assets/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"></script>
-<script src="./assets/vendor/jspdf-2.5.1.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"></script>
+<script src="./assets/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" async></script>
+<script src="./assets/vendor/jspdf-2.5.1.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" async></script>
 
 </body>
 </html>

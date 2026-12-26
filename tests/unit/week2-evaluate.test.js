@@ -269,3 +269,8 @@ test("formatWeek2ProductLengthDiff / formatWeek2ExportDiff：不预设、已算�
   assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: null, expectedProductLength: 103 }), "未计算");
   assert.equal(formatWeek2ExportDiff({ productLengthDifferencePercent: null }), "不预设");
 });
+
+test("Tm 差不带浮点尾数", () => {
+  const delta = calculateWeek2TmDelta({ forwardParams: { tm: 59.8 }, reverseParams: { tm: 60.2 } });
+  assert.equal(delta, 0.4);
+});

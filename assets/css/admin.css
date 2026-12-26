@@ -356,3 +356,13 @@ details .details-body { padding: 14px; }
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 小屏适配 ─────────────────────────────────────────────────────────────── */
+.admin-header .header-link { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .admin-header { flex-wrap: wrap; padding: 14px 16px; gap: 8px 12px; }
+  .admin-header h1 { flex-basis: 100%; }
+  .admin-header .spacer { display: none; }
+  .admin-main table { display: block; max-width: 100%; overflow-x: auto; }
+}

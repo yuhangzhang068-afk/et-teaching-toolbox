@@ -49,7 +49,7 @@ test("页面引用的自托管库带 SRI，且摘要与文件一致", async () =
     const expected = sriOf(file);
     for (const path of pages) {
       const html = readPage(path);
-      const tag = new RegExp(`<script src="\\./assets/vendor/${file.replace(/\./g, "\\.")}" integrity="([^"]+)"></script>`);
+      const tag = new RegExp(`<script src="\\./assets/vendor/${file.replace(/\./g, "\\.")}" integrity="([^"]+)"(?: async)?></script>`);
       const match = tag.exec(html);
       expect(match, `${path} 里没有找到 ${file} 的本地引用`).not.toBeNull();
       expect(match[1], `${path} 的 ${file} 摘要与文件不一致`).toBe(expected);

@@ -108,7 +108,8 @@ export function calculateWeek2TmDelta(input) {
   const forwardTm = normalized.forwardParams.tm;
   const reverseTm = normalized.reverseParams.tm;
   return Number.isFinite(forwardTm) && Number.isFinite(reverseTm)
-    ? Math.abs(forwardTm - reverseTm)
+    // 四舍五入到 4 位小数，去掉二进制浮点尾数（60.2 - 59.8 应得 0.4）
+    ? Number(Math.abs(forwardTm - reverseTm).toFixed(4))
     : null;
 }
 
